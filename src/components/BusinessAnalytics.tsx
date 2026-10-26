@@ -54,12 +54,15 @@ export default function BusinessAnalytics({ businessId }: { businessId: string }
     let cancelled = false;
     setLoading(true);
     setError(null);
-    supabase.rpc('business_analytics', { p_business_id: businessId, p_days: days }).then(({ data, error }) => {
+    (async () => {
+      // Cancel reservations that were not collected in time first, so the numbers are current
+      await supabase.rpc('expire_overdue_reservations');
+      const { data, error } = await supabase.rpc('business_analytics', { p_business_id: businessId, p_days: days });
       if (cancelled) return;
       if (error) setError(error.message || 'Could not load your performance data.');
       else setData(data as Analytics);
       setLoading(false);
-    });
+    })();
     return () => {
       cancelled = true;
     };

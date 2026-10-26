@@ -145,10 +145,17 @@ export function HelpSupportPage({ initialTopic = 'reservation' }: { initialTopic
               time has passed, a listing shows "Collection time ended".
             </p>
           </Faq>
+          <Faq q="How long is my reservation held?">
+            <p>
+              A reservation is held for 1 hour. A countdown in My Reservations shows how much time is left. If the item
+              is not collected in time, the reservation is cancelled automatically and the item goes back on offer.
+            </p>
+          </Faq>
           <Faq q="What if I am late?">
             <p>
-              The business decides what to do. It may cancel your reservation and offer the food to someone else. If you
-              are running late, contact the business, or us using the form below.
+              Once the 1-hour hold ends, the reservation is cancelled automatically and the business can no longer
+              confirm it. If you are running late, contact the business before the time is up, or reserve again if the
+              item is still available.
             </p>
           </Faq>
           <Faq q="What should I bring when I collect?">
@@ -362,7 +369,7 @@ export function AboutPage() {
           items={[
             'Verified food businesses list their surplus meals and food items with a price, a quantity and a time to collect by.',
             'You find meals near you in Discover Food and reserve the ones you want.',
-            'You collect from the business before the "Available till" time using your pickup code.',
+            'You collect from the business within 1 hour of reserving, using your pickup code.',
           ]}
         />
       </Section>
@@ -491,8 +498,9 @@ function TermsOfUse() {
       <Section title="3. Reservations">
         <p>
           Reserving an item means you are asking to collect it from the business before its "Available till" time,
-          using your pickup code. We expect businesses to honour reservations, but we cannot guarantee that every item
-          will be ready. We may limit or cancel reservations that look false or abusive.
+          using your pickup code. A reservation is held for 1 hour. If it is not collected in time, it is cancelled
+          automatically and the item goes back on offer. We expect businesses to honour reservations, but we cannot
+          guarantee that every item will be ready. We may limit or cancel reservations that look false or abusive.
         </p>
       </Section>
       <Section title="4. Prices and payment">

@@ -63,6 +63,9 @@ export interface Reservation {
   unit_price?: number | null;
   original_unit_price?: number | null;
   collected_at?: string | null;
+  // The reservation is held until this time; if it is not collected by then it is cancelled automatically
+  hold_until?: string | null;
+  cancel_reason?: string | null;
   listing?: Listing;
 }
 

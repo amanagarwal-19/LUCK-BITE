@@ -32,7 +32,17 @@ export default function BusinessDashboard({
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState<Listing | null>(null);
   const { listings, loading, refetch: refetchListings } = useBusinessListings(business.id);
-  const { reservations, refetch: refetchReservations } = useBusinessReservations(business.id);
+  const { reservations, error: reservationsError, refetch: refetchReservations } = useBusinessReservations(business.id);
+
+  // New reservations arrive while the dashboard is open: reload them when this tab is opened,
+  // and every 20 seconds while it stays open
+  useEffect(() => {
+    if (tab !== 'reservations') return;
+    refetchReservations();
+    const id = window.setInterval(refetchReservations, 20000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
 
   const openAdd = () => { setEditing(null); setShowForm(true); };
   const openEdit = (l: Listing) => { setEditing(l); setShowForm(true); };
@@ -256,6 +266,7 @@ export default function BusinessDashboard({
           <ReservationManagement
             reservations={reservations}
             businessId={business.id}
+            loadError={reservationsError}
             onRefresh={refetchReservations}
           />
         )}

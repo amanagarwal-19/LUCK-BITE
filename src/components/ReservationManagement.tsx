@@ -5,6 +5,7 @@ import type { Reservation } from '@/types';
 import { Badge } from '@/components/Badge';
 import Modal from '@/components/Modal';
 import PickupScanner from '@/components/PickupScanner';
+import HoldTimer from '@/components/HoldTimer';
 import { availabilityText } from '@/lib/utils';
 
 const STATUS_CONFIG = {
@@ -23,6 +24,7 @@ interface PickupInfo {
   total: number;
   available_until: string | null;
   collected_at: string | null;
+  cancel_reason?: string | null;
 }
 
 // Pulls the pickup code out of whatever a QR code or a person typed
@@ -39,9 +41,11 @@ const timeOf = (iso: string) =>
 export default function ReservationManagement({
   reservations,
   onRefresh,
+  loadError,
 }: {
   reservations: Reservation[];
   businessId?: string;
+  loadError?: string | null;
   onRefresh: () => void;
 }) {
   const [filter, setFilter] = useState<'all' | 'pending' | 'collected' | 'cancelled'>('all');
@@ -138,8 +142,18 @@ export default function ReservationManagement({
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <h2 className="text-xl font-bold text-ink-900">Reservations</h2>
-        {actionError && <p className="text-sm text-error-700">{actionError}</p>}
+        <div className="flex items-center gap-3">
+          {actionError && <p className="text-sm text-error-700">{actionError}</p>}
+          <button onClick={onRefresh} className="btn-secondary text-sm py-2 px-3 min-h-[40px]">Refresh</button>
+        </div>
       </div>
+
+      {loadError && (
+        <div className="rounded-xl bg-error-100 border border-error-500/20 p-4 mb-5">
+          <p className="font-semibold text-error-700 text-sm">We couldn't load your reservations.</p>
+          <p className="text-sm text-error-700 mt-1 break-words">{loadError}</p>
+        </div>
+      )}
 
       {/* Confirm a pickup */}
       <div ref={panelRef} className="card p-4 sm:p-5 mb-6">
@@ -219,7 +233,11 @@ export default function ReservationManagement({
                   </p>
                 )}
                 {info.status === 'cancelled' && (
-                  <p className="mt-3 text-sm text-error-700">This reservation was cancelled.</p>
+                  <p className="mt-3 text-sm text-error-700">
+                    {info.cancel_reason === 'not_collected_in_time'
+                      ? 'This reservation expired because it was not collected within 1 hour.'
+                      : 'This reservation was cancelled.'}
+                  </p>
                 )}
               </>
             )}
@@ -293,6 +311,11 @@ export default function ReservationManagement({
                       Qty: {r.quantity}
                       {r.status === 'pending' && r.listing ? ` · ${availabilityText(r.listing)}` : ''}
                     </p>
+                    {r.status === 'pending' && r.hold_until && (
+                      <div className="mt-2 max-w-xs">
+                        <HoldTimer holdUntil={r.hold_until} onExpire={onRefresh} label="Customer must collect within" />
+                      </div>
+                    )}
                   </div>
 
                   {r.status === 'pending' && (

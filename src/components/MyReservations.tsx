@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCustomerReservations } from '@/hooks/useData';
 import Modal from '@/components/Modal';
 import PickupQr from '@/components/PickupQr';
+import HoldTimer from '@/components/HoldTimer';
 import type { Reservation } from '@/types';
 import { useAuth } from '@/lib/AuthContext';
 import { Badge } from '@/components/Badge';
@@ -126,8 +127,15 @@ export default function MyReservations({ onSignInClick }: { onSignInClick?: () =
                 {r.status === 'cancelled' && (
                   <div className="mt-4 rounded-xl bg-error-100/60 border border-error-500/20 p-3">
                     <p className="text-xs text-error-700">
-                      This reservation was cancelled. The reserved quantity has been returned to the listing.
+                      {r.cancel_reason === 'not_collected_in_time'
+                        ? "Cancelled automatically because it wasn't collected within 1 hour. The item has been returned to the listing."
+                        : 'This reservation was cancelled. The reserved quantity has been returned to the listing.'}
                     </p>
+                  </div>
+                )}
+                {isPending && r.hold_until && (
+                  <div className="mt-4">
+                    <HoldTimer holdUntil={r.hold_until} onExpire={() => refetch({ silent: true })} />
                   </div>
                 )}
                 {isPending && r.pickup_code && (
@@ -152,7 +160,7 @@ export default function MyReservations({ onSignInClick }: { onSignInClick?: () =
               </div>
             );
           })}
-          <button onClick={refetch} className="btn-ghost text-sm mx-auto flex">
+          <button onClick={() => refetch()} className="btn-ghost text-sm mx-auto flex">
             <RefreshCw size={14} /> Refresh
           </button>
         </div>
@@ -161,6 +169,11 @@ export default function MyReservations({ onSignInClick }: { onSignInClick?: () =
       <Modal open={!!qrFor} onClose={() => setQrFor(null)} title="Show this at pickup" size="sm">
         {qrFor && qrFor.pickup_code && (
           <div className="text-center">
+            {qrFor.hold_until && (
+              <div className="mb-4 text-left">
+                <HoldTimer holdUntil={qrFor.hold_until} onExpire={() => { setQrFor(null); refetch({ silent: true }); }} />
+              </div>
+            )}
             <PickupQr code={qrFor.pickup_code} size={220} />
             <p className="text-3xl font-bold text-orange-600 font-display tracking-wider mt-4">{qrFor.pickup_code}</p>
             <p className="text-sm text-ink-700 mt-1">

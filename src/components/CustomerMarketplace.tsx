@@ -15,6 +15,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { availabilityText, isListingAvailable } from '@/lib/utils';
 import NearbyPanel from '@/components/NearbyPanel';
 import PickupQr from '@/components/PickupQr';
+import HoldTimer from '@/components/HoldTimer';
 import { useNearbySettings, formatDistance, formatTimeLeft, mapUrl, RADIUS_OPTIONS } from '@/lib/nearby';
 import PhoneInput from '@/components/PhoneInput';
 import { useFavourites } from '@/hooks/useFavourites';
@@ -752,7 +753,7 @@ function ListingDetailModal({
   const [quantity, setQuantity] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [reservation, setReservation] = useState<{ id: string; code: string } | null>(null);
+  const [reservation, setReservation] = useState<{ id: string; code: string; holdUntil: string | null } | null>(null);
 
   const reset = () => {
     setStep('detail');
@@ -806,7 +807,7 @@ function ListingDetailModal({
       return;
     }
 
-    setReservation({ id: data.id, code: data.pickup_code });
+    setReservation({ id: data.id, code: data.pickup_code, holdUntil: data.hold_until ?? null });
     setStep('confirm');
     setSubmitting(false);
     onReserved();
@@ -1004,6 +1005,16 @@ function ListingDetailModal({
           <p className="text-sm text-ink-600 mb-6">
             Your item has been reserved. Show your pickup code at collection.
           </p>
+
+          {reservation.holdUntil && (
+            <div className="mb-5 text-left">
+              <HoldTimer holdUntil={reservation.holdUntil} />
+              <p className="mt-2 text-xs text-ink-500">
+                Please collect within 1 hour. If it is not collected in time, the reservation is cancelled
+                automatically and the item goes back on offer.
+              </p>
+            </div>
+          )}
 
           <div className="rounded-2xl bg-cream-200/60 border border-orange-200 p-5 mb-5">
             <p className="text-xs font-semibold text-ink-500 uppercase tracking-wide mb-1">Pickup Code</p>

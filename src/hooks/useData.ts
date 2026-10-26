@@ -136,6 +136,7 @@ export function useMyBusinesses(userId: string | null) {
 export function useBusinessReservations(businessId: string | null) {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchReservations = useCallback(async () => {
     if (!businessId) {
@@ -143,17 +144,29 @@ export function useBusinessReservations(businessId: string | null) {
       setLoading(false);
       return;
     }
-    setLoading(true);
-    const { data, error } = await supabase
+    // Cancel reservations that were not collected in time, so this list is always current
+    // (any error here is ignored: the list below still loads)
+    await supabase.rpc('expire_overdue_reservations');
+
+    const { data: listingRows, error: listingsError } = await supabase
+      .from('listings')
+      .select('id')
+      .eq('business_id', businessId);
+    if (listingsError) {
+      setError(listingsError.message);
+      setLoading(false);
+      return;
+    }
+    const { data, error: resError } = await supabase
       .from('reservations')
-      .select(`id,listing_id,customer_name,customer_phone,quantity,status,created_at,unit_price,original_unit_price,collected_at, listing:listings(*, business:businesses(${PUBLIC_BUSINESS_COLUMNS}))`)
-      .in('listing_id', (
-        await supabase.from('listings').select('id').eq('business_id', businessId)
-      ).data?.map((l) => l.id) ?? [])
+      .select(`id,listing_id,customer_name,customer_phone,quantity,status,created_at,unit_price,original_unit_price,collected_at,hold_until, listing:listings(*, business:businesses(${PUBLIC_BUSINESS_COLUMNS}))`)
+      .in('listing_id', (listingRows ?? []).map((l) => l.id))
       .order('created_at', { ascending: false });
-    if (error) {
-      setReservations([]);
+    if (resError) {
+      // Keep the message so the dashboard can show what went wrong
+      setError(resError.message);
     } else {
+      setError(null);
       setReservations((data ?? []) as Reservation[]);
     }
     setLoading(false);
@@ -163,7 +176,7 @@ export function useBusinessReservations(businessId: string | null) {
     fetchReservations();
   }, [fetchReservations]);
 
-  return { reservations, loading, refetch: fetchReservations };
+  return { reservations, loading, error, refetch: fetchReservations };
 }
 
 // A customer's own reservations, found by their browser session (and their account if signed in)
@@ -171,13 +184,14 @@ export function useCustomerReservations(sessionId: string | null, userId: string
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchReservations = useCallback(async () => {
+  // silent: reload in the background without the loading spinner
+  const fetchReservations = useCallback(async (opts?: { silent?: boolean }) => {
     if (!sessionId && !userId) {
       setReservations([]);
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!opts?.silent) setLoading(true);
     const { data, error } = await supabase.rpc('get_my_reservations', { p_session_id: sessionId ?? '' });
     if (error) {
       setReservations([]);
