@@ -51,6 +51,10 @@ export default {
           500: '#2F6B4A',
           600: '#173D2A',
         },
+        // ── Landing page semantic tokens ──
+        forest: '#173D2A',
+        gold: '#F5C66B',
+
         warning: {
           100: '#FFF3E0',
           500: '#F59E0B',
