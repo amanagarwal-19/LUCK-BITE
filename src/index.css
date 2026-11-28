@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-sand text-forest font-sans antialiased selection:bg-purple-500/20 selection:text-forest;
+    @apply bg-sand text-forest font-sans antialiased selection:bg-orange-500/20 selection:text-forest;
   }
   h1, h2, h3 {
     @apply font-display;
@@ -12,7 +12,7 @@
   a:focus-visible,
   button:focus-visible,
   select:focus-visible {
-    @apply outline-none ring-2 ring-purple-500 ring-offset-2 ring-offset-sand;
+    @apply outline-none ring-2 ring-orange-500 ring-offset-2 ring-offset-sand;
   }
 }
 
@@ -21,10 +21,10 @@
     @apply inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 font-semibold text-sand shadow-warm transition-all hover:bg-forest/90 hover:shadow-spatial active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed border border-forest/20;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sand px-6 py-3.5 font-semibold text-forest border border-forest/25 shadow-card transition-all hover:bg-forest/5 hover:border-purple-500 active:scale-[0.98] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sand px-6 py-3.5 font-semibold text-forest border border-forest/25 shadow-card transition-all hover:bg-forest/5 hover:border-orange-500 active:scale-[0.98] disabled:opacity-50;
   }
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-3.5 font-semibold text-white shadow-lg transition-all hover:bg-purple-700 hover:shadow-purple-500/25 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-6 py-3.5 font-semibold text-white shadow-lg transition-all hover:bg-orange-700 hover:shadow-orange-500/25 active:scale-[0.98];
   }
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 font-medium text-forest/80 transition-colors hover:bg-forest/10 hover:text-forest;
@@ -36,7 +36,7 @@
     @apply rounded-3xl bg-sand/90 backdrop-blur-xl border border-forest/20 shadow-spatial transition-all duration-500 hover:-translate-y-1;
   }
   .input-field {
-    @apply w-full rounded-xl border border-forest/25 bg-sand px-4 py-3 text-forest placeholder-forest/40 transition-colors focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20;
+    @apply w-full rounded-xl border border-forest/25 bg-sand px-4 py-3 text-forest placeholder-forest/40 transition-colors focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20;
   }
   .label-field {
     @apply block text-sm font-semibold text-forest/90 mb-1.5;

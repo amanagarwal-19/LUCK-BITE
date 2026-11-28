@@ -7,7 +7,7 @@ export default {
         '3': '3px',
       },
       colors: {
-        // 60% Forest Green (#1f3d2b), 30% Sand Beige (#e8dcc4), 10% Electric Purple (#8b5cf6)
+        // 60% Forest Green (#1f3d2b), 30% Sand Beige (#e8dcc4), 10% Vibrant Startup Orange (#f97316)
         forest: {
           DEFAULT: '#1f3d2b',
           900: '#152b1e',
@@ -22,12 +22,12 @@ export default {
           200: '#d5c4a5',
           300: '#c2b08c',
         },
-        purple: {
-          DEFAULT: '#8b5cf6',
-          500: '#8b5cf6',
-          600: '#7c3aed',
-          700: '#6d28d9',
-          accent: '#8b5cf6',
+        orange: {
+          DEFAULT: '#f97316',
+          500: '#f97316',
+          600: '#ea580c',
+          700: '#c2410c',
+          accent: '#f97316',
         },
         cream: {
           50: '#f9f6f0',
@@ -74,9 +74,9 @@ export default {
       },
       boxShadow: {
         card: '0 4px 20px rgba(31, 61, 43, 0.08), 0 1px 3px rgba(31, 61, 43, 0.04)',
-        'card-hover': '0 12px 32px rgba(31, 61, 43, 0.16), 0 4px 12px rgba(139, 92, 246, 0.1)',
+        'card-hover': '0 12px 32px rgba(31, 61, 43, 0.16), 0 4px 12px rgba(249, 115, 22, 0.1)',
         'warm': '0 8px 30px rgba(31, 61, 43, 0.25)',
-        'spatial': '0 20px 50px rgba(31, 61, 43, 0.2), 0 0 20px rgba(139, 92, 246, 0.15)',
+        'spatial': '0 20px 50px rgba(31, 61, 43, 0.2), 0 0 20px rgba(249, 115, 22, 0.15)',
       },
       animation: {
         'fade-in': 'fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1)',

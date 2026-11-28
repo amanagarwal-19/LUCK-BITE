@@ -84,7 +84,7 @@ export default function LandingPage({
     <div className="min-h-screen bg-sand text-forest overflow-x-hidden relative">
       {/* Ambient background glowing orbs with lively animation */}
       <div className="glow-orb top-[-50px] left-[5%] w-[500px] h-[500px] bg-forest/15 animate-float-slow" />
-      <div className="glow-orb top-[30%] right-[-50px] w-[600px] h-[600px] bg-purple-500/15 animate-float-delayed" />
+      <div className="glow-orb top-[30%] right-[-50px] w-[600px] h-[600px] bg-orange-500/15 animate-float-delayed" />
       <div className="glow-orb top-[70%] left-[-100px] w-[550px] h-[550px] bg-forest/10 animate-float-slow" />
 
       {/* ──────── NAVIGATION ──────── */}
@@ -119,7 +119,7 @@ export default function LandingPage({
             <div className="lg:col-span-7 text-left space-y-8 z-10">
               <RevealSection>
                 <div className="inline-flex items-center gap-2 rounded-full bg-forest/10 border border-forest/20 px-4 py-2 text-xs sm:text-sm font-semibold text-forest shadow-sm animate-pulse">
-                  <Sparkles size={16} className="text-purple-600" />
+                  <Sparkles size={16} className="text-orange-600" />
                   Turning Safe Surplus into Affordable Meals
                 </div>
               </RevealSection>
@@ -127,7 +127,7 @@ export default function LandingPage({
               <RevealSection delay={100}>
                 <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold leading-[1.08] text-forest">
                   Good Food Shouldn't <br />
-                  <span className="text-purple-600 underline decoration-purple-500/40 underline-offset-8">
+                  <span className="text-orange-600 underline decoration-orange-500/40 underline-offset-8">
                     Go to Waste.
                   </span>
                 </h1>
@@ -151,7 +151,7 @@ export default function LandingPage({
                     Explore Food
                     <ArrowRight
                       size={18}
-                      className="transition-transform group-hover:translate-x-1.5 text-purple-400"
+                      className="transition-transform group-hover:translate-x-1.5 text-orange-400"
                     />
                   </button>
                   <button
@@ -171,15 +171,15 @@ export default function LandingPage({
               <RevealSection delay={400}>
                 <div className="flex flex-wrap items-center gap-6 pt-4 text-xs font-semibold text-forest/75 uppercase tracking-wider">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-purple-600" />
+                    <CheckCircle2 size={16} className="text-orange-600" />
                     <span>Verified Outlets</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-purple-600" />
+                    <CheckCircle2 size={16} className="text-orange-600" />
                     <span>Secure Pickup Codes</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-purple-600" />
+                    <CheckCircle2 size={16} className="text-orange-600" />
                     <span>Zero In-App Fees</span>
                   </div>
                 </div>
@@ -191,7 +191,7 @@ export default function LandingPage({
               <RevealSection delay={200}>
                 <div className="relative w-full aspect-square max-w-md mx-auto">
                   {/* Background gradient frame with glowing ring */}
-                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-forest/20 via-purple-500/15 to-forest/10 p-1 border border-forest/25 shadow-spatial backdrop-blur-2xl animate-pulse-glow">
+                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-forest/20 via-orange-500/15 to-forest/10 p-1 border border-forest/25 shadow-spatial backdrop-blur-2xl animate-pulse-glow">
                     <div className="w-full h-full rounded-[22px] bg-sand/90 p-6 flex flex-col justify-between overflow-hidden relative">
 
                       {/* Floating Card 1: Restaurant/Bakery */}
@@ -201,7 +201,7 @@ export default function LandingPage({
                             <Store size={20} />
                           </div>
                           <div>
-                            <div className="text-xs font-bold text-purple-600 uppercase tracking-wide">Verified Outlet</div>
+                            <div className="text-xs font-bold text-orange-600 uppercase tracking-wide">Verified Outlet</div>
                             <div className="font-display font-bold text-forest">Artisan Bakery &amp; Cafe</div>
                           </div>
                           <div className="ml-auto text-xs font-bold badge bg-forest/10 text-forest">
@@ -210,17 +210,17 @@ export default function LandingPage({
                         </div>
                       </div>
 
-                      {/* Connecting line illustration with electric purple pulse */}
-                      <div className="absolute top-28 bottom-28 left-1/2 -translate-x-1/2 w-1 bg-gradient-to-b from-purple-500 via-forest/40 to-purple-500 z-10 rounded-full">
-                        <div className="absolute top-1/2 -translate-y-1/2 -left-2 w-5 h-5 rounded-full bg-purple-600 animate-ping opacity-75" />
-                        <div className="absolute top-1/2 -translate-y-1/2 -left-1 w-3 h-3 rounded-full bg-sand border-2 border-purple-600" />
+                      {/* Connecting line illustration with vibrant orange pulse */}
+                      <div className="absolute top-28 bottom-28 left-1/2 -translate-x-1/2 w-1 bg-gradient-to-b from-orange-500 via-forest/40 to-orange-500 z-10 rounded-full">
+                        <div className="absolute top-1/2 -translate-y-1/2 -left-2 w-5 h-5 rounded-full bg-orange-600 animate-ping opacity-75" />
+                        <div className="absolute top-1/2 -translate-y-1/2 -left-1 w-3 h-3 rounded-full bg-sand border-2 border-orange-600" />
                       </div>
 
                       {/* Floating Card 2: Food Listing with Price Comparison */}
                       <div className="animate-float-delayed absolute bottom-6 left-6 right-6 card p-5 border border-forest/25 bg-forest text-sand shadow-warm z-20 hover:scale-[1.02] transition-transform">
                         <div className="flex items-start justify-between mb-3">
                           <div>
-                            <span className="badge bg-purple-500 text-white text-[10px] uppercase mb-1 font-bold">
+                            <span className="badge bg-orange-500 text-white text-[10px] uppercase mb-1 font-bold">
                               Surplus Special
                             </span>
                             <div className="font-display font-bold text-lg text-sand">
@@ -234,9 +234,9 @@ export default function LandingPage({
                         </div>
                         <div className="flex items-center justify-between text-xs text-sand/90 pt-3 border-t border-sand/15">
                           <span className="flex items-center gap-1 font-medium">
-                            <Clock size={13} className="text-purple-400" /> Collect by 9:30 PM
+                            <Clock size={13} className="text-orange-400" /> Collect by 9:30 PM
                           </span>
-                          <span className="font-bold text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full">
+                          <span className="font-bold text-orange-300 bg-orange-500/20 px-2 py-0.5 rounded-full">
                             4 portions left
                           </span>
                         </div>
@@ -269,7 +269,7 @@ export default function LandingPage({
         <div className="max-w-7xl mx-auto px-6 sm:px-10 relative z-10">
           <RevealSection>
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="inline-block text-xs font-semibold text-purple-400 uppercase tracking-widest mb-3">
+              <span className="inline-block text-xs font-semibold text-orange-400 uppercase tracking-widest mb-3">
                 Market Dynamics
               </span>
               <h2 className="text-3xl sm:text-5xl font-display font-bold text-sand mb-6">
@@ -284,9 +284,9 @@ export default function LandingPage({
 
           <div className="grid md:grid-cols-3 gap-8">
             <RevealSection delay={100}>
-              <div className="rounded-2xl bg-sand/5 border border-sand/10 p-8 hover:bg-sand/15 hover:border-purple-500/40 transition-all h-full flex flex-col justify-between group shadow-lg">
+              <div className="rounded-2xl bg-sand/5 border border-sand/10 p-8 hover:bg-sand/15 hover:border-orange-500/40 transition-all h-full flex flex-col justify-between group shadow-lg">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold mb-6 text-lg group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold mb-6 text-lg group-hover:scale-110 transition-transform">
                     01
                   </div>
                   <h3 className="text-xl font-bold text-sand mb-3">Food Businesses</h3>
@@ -295,16 +295,16 @@ export default function LandingPage({
                     Unsold surplus at closing time reduces the revenue they can recover from fresh inventory.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-sand/10 text-xs font-semibold text-purple-300">
+                <div className="mt-6 pt-4 border-t border-sand/10 text-xs font-semibold text-orange-300">
                   Value recovery challenge
                 </div>
               </div>
             </RevealSection>
 
             <RevealSection delay={200}>
-              <div className="rounded-2xl bg-sand/5 border border-sand/10 p-8 hover:bg-sand/15 hover:border-purple-500/40 transition-all h-full flex flex-col justify-between group shadow-lg">
+              <div className="rounded-2xl bg-sand/5 border border-sand/10 p-8 hover:bg-sand/15 hover:border-orange-500/40 transition-all h-full flex flex-col justify-between group shadow-lg">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold mb-6 text-lg group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold mb-6 text-lg group-hover:scale-110 transition-transform">
                     02
                   </div>
                   <h3 className="text-xl font-bold text-sand mb-3">Customers</h3>
@@ -313,16 +313,16 @@ export default function LandingPage({
                     affordable meals and clear, transparent information on items, pricing and collection times.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-sand/10 text-xs font-semibold text-purple-300">
+                <div className="mt-6 pt-4 border-t border-sand/10 text-xs font-semibold text-orange-300">
                   Affordable accessibility
                 </div>
               </div>
             </RevealSection>
 
             <RevealSection delay={300}>
-              <div className="rounded-2xl bg-sand/10 border border-purple-500/50 p-8 shadow-spatial transition-all h-full flex flex-col justify-between group">
+              <div className="rounded-2xl bg-sand/10 border border-orange-500/50 p-8 shadow-spatial transition-all h-full flex flex-col justify-between group">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold mb-6 text-lg shadow-lg group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold mb-6 text-lg shadow-lg group-hover:scale-110 transition-transform">
                     03
                   </div>
                   <h3 className="text-xl font-bold text-sand mb-3">The Missing Connection</h3>
@@ -331,7 +331,7 @@ export default function LandingPage({
                     with nearby customers through simple, transparent reservations.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-sand/15 text-xs font-bold text-purple-400 flex items-center gap-1.5">
+                <div className="mt-6 pt-4 border-t border-sand/15 text-xs font-bold text-orange-400 flex items-center gap-1.5">
                   <Sparkles size={14} /> Luck Bite creates that connection.
                 </div>
               </div>
@@ -350,7 +350,7 @@ export default function LandingPage({
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
               <RevealSection>
-                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20 font-bold">
+                <span className="badge bg-orange-500/10 text-orange-700 border border-orange-500/20 font-bold">
                   Scene 01 • The Customer Experience
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
@@ -362,13 +362,13 @@ export default function LandingPage({
                 </p>
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <CheckCircle2 size={20} className="text-purple-600 mt-1 flex-shrink-0" />
+                    <CheckCircle2 size={20} className="text-orange-600 mt-1 flex-shrink-0" />
                     <p className="text-sm text-forest/85">
                       <strong>Transparent pricing:</strong> Illustrative example showing original price (₹300) reduced to ₹150.
                     </p>
                   </div>
                   <div className="flex items-start gap-3">
-                    <CheckCircle2 size={20} className="text-purple-600 mt-1 flex-shrink-0" />
+                    <CheckCircle2 size={20} className="text-orange-600 mt-1 flex-shrink-0" />
                     <p className="text-sm text-forest/85">
                       <strong>Complete details:</strong> Full ingredient descriptions, quantities, and strict collection windows.
                     </p>
@@ -382,7 +382,7 @@ export default function LandingPage({
                 <div className="card-spatial p-8 bg-forest text-sand border border-forest/25 hover:scale-[1.01] transition-transform">
                   <div className="flex justify-between items-start mb-6">
                     <div>
-                      <span className="badge bg-purple-500 text-white text-xs mb-2 font-bold">
+                      <span className="badge bg-orange-500 text-white text-xs mb-2 font-bold">
                         Discover Food
                       </span>
                       <h3 className="text-xl font-display font-bold text-sand">
@@ -399,9 +399,9 @@ export default function LandingPage({
                   </p>
                   <div className="bg-sand/10 rounded-xl p-4 flex items-center justify-between text-xs">
                     <span className="text-sand/90 flex items-center gap-1.5 font-medium">
-                      <Clock size={16} className="text-purple-400" /> Collection window: 8:00 PM – 9:00 PM
+                      <Clock size={16} className="text-orange-400" /> Collection window: 8:00 PM – 9:00 PM
                     </span>
-                    <span className="font-bold text-purple-300">2 left</span>
+                    <span className="font-bold text-orange-300">2 left</span>
                   </div>
                 </div>
               </RevealSection>
@@ -419,7 +419,7 @@ export default function LandingPage({
                         <Store size={24} />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-purple-600 uppercase">Business Dashboard</div>
+                        <div className="text-xs font-bold text-orange-600 uppercase">Business Dashboard</div>
                         <div className="font-display font-bold text-forest text-lg">Active Surplus Manager</div>
                       </div>
                     </div>
@@ -447,7 +447,7 @@ export default function LandingPage({
 
             <div className="lg:col-span-6 order-1 lg:order-2 space-y-6">
               <RevealSection delay={200}>
-                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20 font-bold">
+                <span className="badge bg-orange-500/10 text-orange-700 border border-orange-500/20 font-bold">
                   Scene 02 • The Business Value
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
@@ -460,7 +460,7 @@ export default function LandingPage({
                   the business recover part of its value.
                 </p>
                 <div className="flex items-center gap-3 text-sm font-semibold text-forest">
-                  <TrendingUp size={20} className="text-purple-600" />
+                  <TrendingUp size={20} className="text-orange-600" />
                   <span>Recover revenue from inventory that would otherwise be lost.</span>
                 </div>
               </RevealSection>
@@ -471,7 +471,7 @@ export default function LandingPage({
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
               <RevealSection>
-                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20 font-bold">
+                <span className="badge bg-orange-500/10 text-orange-700 border border-orange-500/20 font-bold">
                   Scene 03 • The Marketplace Mechanism
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
@@ -488,7 +488,7 @@ export default function LandingPage({
               <RevealSection delay={200}>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="card p-6 bg-forest text-sand border border-forest/25 shadow-md hover:scale-105 transition-transform">
-                    <div className="w-10 h-10 rounded-xl bg-purple-500 text-white flex items-center justify-center font-bold mb-3 shadow">1</div>
+                    <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold mb-3 shadow">1</div>
                     <h4 className="font-bold text-sand mb-1">Businesses List</h4>
                     <p className="text-xs text-sand/85">Set items, discounted prices, and collection times.</p>
                   </div>
@@ -503,7 +503,7 @@ export default function LandingPage({
                     <p className="text-xs text-forest/75">Receive a secure pickup code instantly.</p>
                   </div>
                   <div className="card p-6 bg-forest text-sand border border-forest/25 shadow-md hover:scale-105 transition-transform">
-                    <div className="w-10 h-10 rounded-xl bg-purple-500 text-white flex items-center justify-center font-bold mb-3 shadow">4</div>
+                    <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold mb-3 shadow">4</div>
                     <h4 className="font-bold text-sand mb-1">Collect &amp; Enjoy</h4>
                     <p className="text-xs text-sand/85">Verify with QR code at the outlet counter.</p>
                   </div>
@@ -518,11 +518,11 @@ export default function LandingPage({
               <RevealSection>
                 <div className="card-spatial p-8 bg-forest text-sand border border-forest/25 shadow-spatial hover:scale-[1.01] transition-transform">
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-md">
+                    <div className="w-12 h-12 rounded-2xl bg-orange-600 text-white flex items-center justify-center shadow-md">
                       <Leaf size={24} />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-purple-400 uppercase">Global Context</div>
+                      <div className="text-xs font-bold text-orange-400 uppercase">Global Context</div>
                       <div className="font-display font-bold text-sand text-lg">Resource Efficiency</div>
                     </div>
                   </div>
@@ -536,7 +536,7 @@ export default function LandingPage({
                       <div className="text-xs text-sand/75 mt-1">Tonnes (Food service globally)</div>
                     </div>
                     <div className="bg-sand/10 p-4 rounded-xl border border-sand/10">
-                      <div className="text-2xl font-bold text-purple-400">8–10%</div>
+                      <div className="text-2xl font-bold text-orange-400">8–10%</div>
                       <div className="text-xs text-sand/75 mt-1">Global GHG emissions share</div>
                     </div>
                   </div>
@@ -546,7 +546,7 @@ export default function LandingPage({
 
             <div className="lg:col-span-6 order-1 lg:order-2 space-y-6">
               <RevealSection delay={200}>
-                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20 font-bold">
+                <span className="badge bg-orange-500/10 text-orange-700 border border-orange-500/20 font-bold">
                   Scene 04 • The Broader Context
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
@@ -558,7 +558,7 @@ export default function LandingPage({
                   of a much larger resource-efficiency challenge.
                 </p>
                 <div className="flex items-center gap-3 text-sm font-semibold text-forest">
-                  <ShieldCheck size={20} className="text-purple-600" />
+                  <ShieldCheck size={20} className="text-orange-600" />
                   <span>Aligned with global sustainability and responsible consumption principles.</span>
                 </div>
               </RevealSection>
@@ -575,7 +575,7 @@ export default function LandingPage({
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <RevealSection>
             <div className="text-center max-w-3xl mx-auto mb-20">
-              <span className="inline-block text-xs font-semibold text-purple-400 uppercase tracking-widest mb-3">
+              <span className="inline-block text-xs font-semibold text-orange-400 uppercase tracking-widest mb-3">
                 Editorial &amp; Evidence
               </span>
               <h2 className="text-3xl sm:text-5xl font-display font-bold text-sand mb-6">
@@ -590,10 +590,10 @@ export default function LandingPage({
           <div className="grid lg:grid-cols-3 gap-8">
             {/* ARTICLE A — CUSTOMER STORY */}
             <RevealSection delay={100}>
-              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/15 hover:border-purple-500/40 transition-all shadow-lg group">
+              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/15 hover:border-orange-500/40 transition-all shadow-lg group">
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="badge bg-purple-500/20 text-purple-300 text-xs font-bold">Customer Study</span>
+                    <span className="badge bg-orange-500/20 text-orange-300 text-xs font-bold">Customer Study</span>
                     <span className="text-xs text-sand/50">2026</span>
                   </div>
                   <h3 className="text-xl font-display font-bold text-sand mb-4 leading-snug">
@@ -618,7 +618,7 @@ export default function LandingPage({
                     href="https://doi.org/10.1108/IJCHM-04-2025-0626"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-purple-400 hover:text-purple-300"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-orange-400 hover:text-orange-300"
                   >
                     Read Source <ExternalLink size={14} />
                   </a>
@@ -628,10 +628,10 @@ export default function LandingPage({
 
             {/* ARTICLE B — BUSINESS CASE STUDY */}
             <RevealSection delay={200}>
-              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/15 hover:border-purple-500/40 transition-all shadow-lg group">
+              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/15 hover:border-orange-500/40 transition-all shadow-lg group">
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="badge bg-purple-500/20 text-purple-300 text-xs font-bold">Business Case</span>
+                    <span className="badge bg-orange-500/20 text-orange-300 text-xs font-bold">Business Case</span>
                     <span className="text-xs text-sand/50">Dec 2025</span>
                   </div>
                   <h3 className="text-xl font-display font-bold text-sand mb-4 leading-snug">
@@ -655,7 +655,7 @@ export default function LandingPage({
                     href="https://www.toogoodtogo.com/en-us/blog/kismet-bagels"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-purple-400 hover:text-purple-300"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-orange-400 hover:text-orange-300"
                   >
                     Read Source <ExternalLink size={14} />
                   </a>
@@ -665,10 +665,10 @@ export default function LandingPage({
 
             {/* ARTICLE C — ENVIRONMENT & RESOURCES */}
             <RevealSection delay={300}>
-              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/15 hover:border-purple-500/40 transition-all shadow-lg group">
+              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/15 hover:border-orange-500/40 transition-all shadow-lg group">
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="badge bg-purple-500/20 text-purple-300 text-xs font-bold">Environment</span>
+                    <span className="badge bg-orange-500/20 text-orange-300 text-xs font-bold">Environment</span>
                     <span className="text-xs text-sand/50">2024</span>
                   </div>
                   <h3 className="text-xl font-display font-bold text-sand mb-4 leading-snug">
@@ -692,7 +692,7 @@ export default function LandingPage({
                     href="https://wedocs.unep.org/bitstream/handle/20.500.11822/45275/Food-Waste-Index-2024-key-messages.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-purple-400 hover:text-purple-300"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-orange-400 hover:text-orange-300"
                   >
                     Read Source <ExternalLink size={14} />
                   </a>
@@ -709,7 +709,7 @@ export default function LandingPage({
       <section className="py-24 sm:py-32 bg-sand">
         <div className="max-w-7xl mx-auto px-6 sm:px-10 text-center">
           <RevealSection>
-            <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20 mb-3 font-bold">
+            <span className="badge bg-orange-500/10 text-orange-700 border border-orange-500/20 mb-3 font-bold">
               Intended Benefits
             </span>
             <h2 className="text-3xl sm:text-5xl font-display font-bold text-forest mb-6">
@@ -736,7 +736,7 @@ export default function LandingPage({
 
             <RevealSection delay={200}>
               <div className="card p-8 text-center bg-sand border border-forest/20 shadow-card hover:scale-105 transition-transform h-full flex flex-col items-center">
-                <div className="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-700 flex items-center justify-center mb-6 shadow-sm">
+                <div className="w-16 h-16 rounded-2xl bg-orange-500/10 text-orange-700 flex items-center justify-center mb-6 shadow-sm">
                   <ShoppingBag size={30} />
                 </div>
                 <h3 className="font-bold text-forest text-lg mb-3">Affordable Access</h3>
@@ -769,7 +769,7 @@ export default function LandingPage({
           <RevealSection>
             <div className="relative rounded-3xl bg-forest overflow-hidden shadow-spatial border border-forest/25">
               {/* Background ambient glow */}
-              <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-purple-500/25 blur-3xl pointer-events-none animate-pulse-glow" />
+              <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-orange-500/25 blur-3xl pointer-events-none animate-pulse-glow" />
               <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-sand/10 blur-3xl pointer-events-none" />
 
               <div className="relative px-8 py-16 sm:px-16 sm:py-24 text-center max-w-4xl mx-auto">
@@ -826,7 +826,7 @@ export default function LandingPage({
               </p>
               <a
                 href="#admin"
-                className="text-xs text-purple-700 hover:underline font-semibold"
+                className="text-xs text-orange-600 hover:underline font-semibold"
               >
                 Admin Portal
               </a>

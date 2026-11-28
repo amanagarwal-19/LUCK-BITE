@@ -11,7 +11,7 @@ export default function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
         <UtensilsCrossed size={icon} className="text-sand" strokeWidth={2.5} />
       </div>
       <span className={`${text} font-display font-bold tracking-tight text-forest`}>
-        Luck<span className="text-purple-600">Bite</span>
+        Luck<span className="text-orange-600">Bite</span>
       </span>
     </div>
   );
