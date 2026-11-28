@@ -6,12 +6,12 @@ export default function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const icon = size === 'sm' ? 18 : size === 'lg' ? 28 : 22;
 
   return (
-    <div className="flex items-center gap-2.5">
-      <div className={`${dim} rounded-xl bg-orange-500 flex items-center justify-center shadow-warm`}>
-        <UtensilsCrossed size={icon} className="text-cream-100" strokeWidth={2.5} />
+    <div className="flex items-center gap-2.5 group cursor-pointer">
+      <div className={`${dim} rounded-xl bg-forest text-sand flex items-center justify-center shadow-warm transition-transform duration-300 group-hover:scale-105`}>
+        <UtensilsCrossed size={icon} className="text-sand" strokeWidth={2.5} />
       </div>
-      <span className={`${text} font-display font-bold tracking-tight text-ink-900`}>
-        Luck<span className="text-orange-500">Bite</span>
+      <span className={`${text} font-display font-bold tracking-tight text-forest`}>
+        Luck<span className="text-purple-600">Bite</span>
       </span>
     </div>
   );
