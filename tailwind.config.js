@@ -7,63 +7,60 @@ export default {
         '3': '3px',
       },
       colors: {
-        // Brand kit: Warm Cream #FFF8EC, Soft Sage #C6D6C3, Deep Ink #18221C,
-        // Forest Green #173D2A, Golden Yellow #F5C66B
+        // 60% Forest Green (#1f3d2b), 30% Sand Beige (#e8dcc4), 10% Electric Purple (#8b5cf6)
+        forest: {
+          DEFAULT: '#1f3d2b',
+          900: '#152b1e',
+          800: '#1f3d2b',
+          700: '#2d543e',
+          600: '#3c6d53',
+        },
+        sand: {
+          DEFAULT: '#e8dcc4',
+          50: '#f9f6f0',
+          100: '#e8dcc4',
+          200: '#d5c4a5',
+          300: '#c2b08c',
+        },
+        purple: {
+          DEFAULT: '#8b5cf6',
+          500: '#8b5cf6',
+          600: '#7c3aed',
+          700: '#6d28d9',
+          accent: '#8b5cf6',
+        },
         cream: {
-          50: '#FFFCF6',
-          100: '#FFF8EC',
-          200: '#E3EBDF',
+          50: '#f9f6f0',
+          100: '#e8dcc4',
+          200: '#d5c4a5',
         },
         sage: {
-          50: '#F1F5EF',
-          100: '#E3EBDF',
-          DEFAULT: '#C6D6C3',
-          200: '#C6D6C3',
-          300: '#A9BFA5',
-          400: '#86A183',
+          50: '#f4f0e6',
+          100: '#e8dcc4',
+          DEFAULT: '#d5c4a5',
         },
         ink: {
-          950: '#18221C',
-          900: '#173D2A',
-          800: '#18221C',
-          700: '#2B3A31',
-          600: '#41524A',
-          500: '#4F6157',
-          400: '#677A6E',
+          950: '#131b15',
+          900: '#1f3d2b',
+          800: '#243428',
+          700: '#334739',
+          600: '#4a6251',
+          500: '#617d6a',
+          400: '#859c8b',
         },
-        // "orange" is the accent/primary scale used across the app; it now holds the brand
-        // greens (500 = Forest Green) with Golden Yellow at 100 for badges and offers.
-        orange: {
-          50: '#FFF3D6',
-          100: '#F5C66B',
-          200: '#9DB59A',
-          300: '#7A9A78',
-          400: '#4F7A5E',
-          500: '#173D2A',
-          600: '#0F2B1D',
-          700: '#173D2A',
-          800: '#0F2B1D',
+        gold: {
+          DEFAULT: '#f5c66b',
+          500: '#f5c66b',
         },
-        green: {
-          50: '#EEF3EC',
-          100: '#DCE8D9',
-          400: '#5E8068',
-          500: '#2F6B4A',
-          600: '#173D2A',
-        },
-        // ── Landing page semantic tokens ──
-        forest: '#173D2A',
-        gold: '#F5C66B',
-
         warning: {
-          100: '#FFF3E0',
-          500: '#F59E0B',
-          700: '#B45309',
+          100: '#fff3e0',
+          500: '#f59e0b',
+          700: '#b45309',
         },
         error: {
-          100: '#FEE2E2',
-          500: '#EF4444',
-          700: '#B91C1C',
+          100: '#fee2e2',
+          500: '#ef4444',
+          700: '#b91c1c',
         },
       },
       fontFamily: {
@@ -76,14 +73,17 @@ export default {
         '3xl': '1.75rem',
       },
       boxShadow: {
-        card: '0 2px 8px rgba(24, 34, 28, 0.08), 0 1px 3px rgba(24, 34, 28, 0.05)',
-        'card-hover': '0 8px 24px rgba(24, 34, 28, 0.14), 0 2px 6px rgba(24, 34, 28, 0.08)',
-        'warm': '0 4px 20px rgba(23, 61, 42, 0.22)',
+        card: '0 4px 20px rgba(31, 61, 43, 0.08), 0 1px 3px rgba(31, 61, 43, 0.04)',
+        'card-hover': '0 12px 32px rgba(31, 61, 43, 0.16), 0 4px 12px rgba(139, 92, 246, 0.1)',
+        'warm': '0 8px 30px rgba(31, 61, 43, 0.25)',
+        'spatial': '0 20px 50px rgba(31, 61, 43, 0.2), 0 0 20px rgba(139, 92, 246, 0.15)',
       },
       animation: {
-        'fade-in': 'fadeIn 0.3s ease-out',
-        'slide-up': 'slideUp 0.4s ease-out',
-        'scale-in': 'scaleIn 0.2s ease-out',
+        'fade-in': 'fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-up': 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+        'float-slow': 'floatSlow 8s ease-in-out infinite',
+        'float-delayed': 'floatDelayed 10s ease-in-out infinite',
+        'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -91,12 +91,20 @@ export default {
           '100%': { opacity: '1' },
         },
         slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(16px)' },
+          '0%': { opacity: '0', transform: 'translateY(24px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        scaleIn: {
-          '0%': { opacity: '0', transform: 'scale(0.96)' },
-          '100%': { opacity: '1', transform: 'scale(1)' },
+        floatSlow: {
+          '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+          '50%': { transform: 'translateY(-12px) rotate(1.5deg)' },
+        },
+        floatDelayed: {
+          '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+          '50%': { transform: 'translateY(-16px) rotate(-2deg)' },
+        },
+        pulseGlow: {
+          '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+          '50%': { opacity: '0.8', transform: 'scale(1.08)' },
         },
       },
     },

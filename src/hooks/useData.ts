@@ -167,7 +167,7 @@ export function useBusinessReservations(businessId: string | null) {
       setError(resError.message);
     } else {
       setError(null);
-      setReservations((data ?? []) as Reservation[]);
+      setReservations((data ?? []) as unknown as Reservation[]);
     }
     setLoading(false);
   }, [businessId]);

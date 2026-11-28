@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ShoppingBag,
   Store,
@@ -12,12 +12,15 @@ import {
   Heart,
   Package,
   Users,
-  ChevronRight,
+  ExternalLink,
+  Sparkles,
+  Layers,
+  Compass,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 
 /* ────────────────────────────────────────────────────────
-   Scroll-reveal hook (respects prefers-reduced-motion)
+   Scroll-reveal hook
    ──────────────────────────────────────────────────────── */
 function useScrollReveal() {
   const ref = useRef<HTMLDivElement>(null);
@@ -37,7 +40,7 @@ function useScrollReveal() {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.12 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -68,104 +71,8 @@ function RevealSection({
 }
 
 /* ────────────────────────────────────────────────────────
-   Animated counter for impact section
+   MAIN LANDING PAGE
    ──────────────────────────────────────────────────────── */
-function AnimatedCounter({
-  end,
-  suffix = '',
-  prefix = '',
-  duration = 2000,
-}: {
-  end: number;
-  suffix?: string;
-  prefix?: string;
-  duration?: number;
-}) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setCount(end);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started.current) {
-          started.current = true;
-          const startTime = performance.now();
-          const animate = (now: number) => {
-            const progress = Math.min((now - startTime) / duration, 1);
-            // Ease-out cubic
-            const eased = 1 - Math.pow(1 - progress, 3);
-            setCount(Math.floor(eased * end));
-            if (progress < 1) requestAnimationFrame(animate);
-          };
-          requestAnimationFrame(animate);
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.3 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [end, duration]);
-
-  return (
-    <span ref={ref}>
-      {prefix}
-      {count.toLocaleString('en-IN')}
-      {suffix}
-    </span>
-  );
-}
-
-/* ────────────────────────────────────────────────────────
-   HERO — Floating food illustration SVGs
-   ──────────────────────────────────────────────────────── */
-function FloatingIllustrations() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {/* Large bowl — top right */}
-      <div className="hero-float-1 absolute -top-6 right-[-40px] md:right-8 w-52 h-52 md:w-72 md:h-72 opacity-[0.10]">
-        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="60" cy="72" rx="50" ry="22" fill="#173D2A" />
-          <path d="M10 72C10 46 32 28 60 28s50 18 50 44" stroke="#173D2A" strokeWidth="3" fill="none" />
-          <circle cx="40" cy="52" r="5" fill="#F5C66B" />
-          <circle cx="60" cy="44" r="4" fill="#C6D6C3" />
-          <circle cx="78" cy="54" r="6" fill="#F5C66B" />
-        </svg>
-      </div>
-      {/* Leaf — bottom left */}
-      <div className="hero-float-2 absolute bottom-12 left-4 md:left-16 w-28 h-28 md:w-40 md:h-40 opacity-[0.08]">
-        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M20 80C20 80 25 20 75 10C75 10 80 70 30 85Z"
-            fill="#173D2A"
-          />
-          <path d="M28 78C35 50 50 30 72 15" stroke="#FFF8EC" strokeWidth="2" />
-        </svg>
-      </div>
-      {/* Small circle — mid-left */}
-      <div className="hero-float-3 absolute top-1/3 left-[-20px] w-16 h-16 rounded-full bg-gold/20" />
-      {/* Dots pattern — right side */}
-      <div className="hero-float-1 absolute top-1/2 right-6 md:right-24 grid grid-cols-3 gap-2.5 opacity-[0.08]">
-        {Array.from({ length: 9 }).map((_, i) => (
-          <div key={i} className="w-2.5 h-2.5 rounded-full bg-forest" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════════
-   MAIN COMPONENT
-   ════════════════════════════════════════════════════════ */
-
 export default function LandingPage({
   onSelectCustomer,
   onSelectBusiness,
@@ -174,12 +81,17 @@ export default function LandingPage({
   onSelectBusiness: () => void;
 }) {
   return (
-    <div className="min-h-screen bg-cream-100">
+    <div className="min-h-screen bg-sand text-forest overflow-x-hidden">
+      {/* Ambient background glows using 60/30/10 palette */}
+      <div className="glow-orb top-[-100px] left-[10%] w-[500px] h-[500px] bg-forest/10" />
+      <div className="glow-orb top-[40%] right-[-100px] w-[600px] h-[600px] bg-purple-500/10" />
+      <div className="glow-orb top-[75%] left-[-150px] w-[550px] h-[550px] bg-forest/10" />
+
       {/* ──────── NAVIGATION ──────── */}
-      <nav className="sticky top-0 z-50 bg-cream-100/80 backdrop-blur-lg border-b border-ink-900/5">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between">
+      <nav className="sticky top-0 z-50 bg-sand/90 backdrop-blur-xl border-b border-forest/15">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 py-4 flex items-center justify-between">
           <Logo size="lg" />
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-3">
             <button
               onClick={onSelectCustomer}
               className="btn-ghost text-sm hidden sm:inline-flex"
@@ -188,7 +100,7 @@ export default function LandingPage({
             </button>
             <button
               onClick={onSelectBusiness}
-              className="btn-primary text-sm !py-2.5 !px-4"
+              className="btn-primary text-sm !py-2.5 !px-5"
             >
               <Store size={16} />
               List Your Food
@@ -198,253 +110,229 @@ export default function LandingPage({
       </nav>
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         SECTION A — HERO
+         PART 5 — HERO SECTION (Spatial UI & Scrollytelling)
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="relative overflow-hidden">
-        <FloatingIllustrations />
+      <section className="relative pt-16 pb-24 sm:pt-24 sm:pb-36 px-6 sm:px-10">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            {/* Left Column — Copy & CTAs */}
+            <div className="lg:col-span-7 text-left space-y-8 z-10">
+              <RevealSection>
+                <div className="inline-flex items-center gap-2 rounded-full bg-forest/10 border border-forest/20 px-4 py-1.5 text-xs sm:text-sm font-semibold text-forest">
+                  <Sparkles size={16} className="text-purple-600" />
+                  Turning Safe Surplus into Affordable Meals
+                </div>
+              </RevealSection>
 
-        {/* Gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-cream-100 via-cream-100 to-sage-50" />
+              <RevealSection delay={100}>
+                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold leading-[1.08] text-forest">
+                  Good Food.{' '}
+                  <span className="text-purple-600 underline decoration-purple-500/30 underline-offset-8">
+                    Better Value.
+                  </span>{' '}
+                  <br className="hidden sm:inline" />
+                  A Smarter Connection.
+                </h1>
+              </RevealSection>
 
-        <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-32">
-          <div className="text-center max-w-3xl mx-auto">
-            {/* Tagline pill */}
-            <RevealSection>
-              <div className="inline-flex items-center gap-2 rounded-full bg-forest/5 border border-forest/10 px-5 py-2 text-sm font-semibold text-forest mb-8">
-                <Leaf size={16} className="text-forest" />
-                Turning Safe Surplus into Affordable Meals
-              </div>
-            </RevealSection>
+              <RevealSection delay={200}>
+                <p className="text-lg sm:text-xl text-forest/80 leading-relaxed max-w-2xl font-normal">
+                  Discover quality surplus food from nearby food businesses at more
+                  affordable prices. A digital marketplace connecting food outlets
+                  with customers looking for responsible value.
+                </p>
+              </RevealSection>
 
-            {/* Headline */}
-            <RevealSection delay={100}>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold leading-[1.08] text-ink-950 mb-6">
-                Good Food Shouldn't
-                <br />
-                <span className="text-forest">Go to Waste.</span>
-              </h1>
-            </RevealSection>
+              <RevealSection delay={300}>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                  <button
+                    onClick={onSelectCustomer}
+                    className="btn-primary text-base !py-4 !px-8 group shadow-spatial"
+                  >
+                    <ShoppingBag size={20} />
+                    Explore Food
+                    <ArrowRight
+                      size={18}
+                      className="transition-transform group-hover:translate-x-1 text-purple-400"
+                    />
+                  </button>
+                  <button
+                    onClick={onSelectBusiness}
+                    className="btn-secondary text-base !py-4 !px-8 group"
+                  >
+                    <Store size={20} />
+                    List Your Food
+                    <ArrowRight
+                      size={18}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </button>
+                </div>
+              </RevealSection>
 
-            {/* Subtitle */}
-            <RevealSection delay={200}>
-              <p className="text-lg sm:text-xl text-ink-600 leading-relaxed mb-10 max-w-2xl mx-auto">
-                Discover quality surplus food from nearby food businesses at more
-                affordable prices.
-              </p>
-            </RevealSection>
-
-            {/* CTA Buttons */}
-            <RevealSection delay={300}>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button
-                  onClick={onSelectCustomer}
-                  className="btn-primary text-base !py-4 !px-8 w-full sm:w-auto group"
-                >
-                  <ShoppingBag size={20} />
-                  Explore Food
-                  <ArrowRight
-                    size={18}
-                    className="transition-transform group-hover:translate-x-1"
-                  />
-                </button>
-                <button
-                  onClick={onSelectBusiness}
-                  className="btn-secondary text-base !py-4 !px-8 w-full sm:w-auto group"
-                >
-                  <Store size={20} />
-                  List Your Food
-                  <ArrowRight
-                    size={18}
-                    className="transition-transform group-hover:translate-x-1"
-                  />
-                </button>
-              </div>
-            </RevealSection>
-          </div>
-        </div>
-
-        {/* Curved divider */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg
-            viewBox="0 0 1440 60"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-auto"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0 60V20C360 -5 720 50 1440 10V60H0Z"
-              fill="#FFF8EC"
-            />
-          </svg>
-        </div>
-      </section>
-
-      {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         SECTION B — THE PROBLEM
-         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="py-20 sm:py-28 bg-cream-100">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <RevealSection>
-            <div className="text-center mb-14">
-              <span className="inline-block text-sm font-semibold text-gold uppercase tracking-wider mb-3">
-                The Challenge
-              </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-ink-950 leading-tight">
-                The Hidden Cost of
-                <br className="hidden sm:block" /> Unsold Food
-              </h2>
+              <RevealSection delay={400}>
+                <div className="flex items-center gap-6 pt-4 text-xs font-semibold text-forest/70 uppercase tracking-wider">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 size={16} className="text-purple-600" />
+                    <span>Verified Outlets</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 size={16} className="text-purple-600" />
+                    <span>Secure Pickup Codes</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 size={16} className="text-purple-600" />
+                    <span>Zero In-App Fees</span>
+                  </div>
+                </div>
+              </RevealSection>
             </div>
-          </RevealSection>
 
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            {/* Left — editorial text */}
-            <RevealSection delay={100}>
-              <div className="space-y-5">
-                <p className="text-ink-700 leading-relaxed text-base sm:text-lg">
-                  Food businesses prepare food based on expected customer demand.
-                  But demand does not always match supply. Restaurants, cafés,
-                  bakeries and other food outlets can end the day with food that
-                  remains unsold, even when it is still safe and suitable for
-                  consumption.
-                </p>
-                <p className="text-ink-700 leading-relaxed text-base sm:text-lg">
-                  For businesses, this can mean lost potential revenue. For the
-                  environment, avoidable food waste means that the resources used
-                  to produce, prepare and transport that food are also wasted.
-                </p>
-                <p className="text-ink-600 leading-relaxed text-base sm:text-lg font-medium">
-                  Meanwhile, many customers are looking for affordable meal
-                  options. This creates an opportunity to connect surplus food
-                  with people who would value it.
-                </p>
-              </div>
-            </RevealSection>
+            {/* Right Column — Spatial UI Composition */}
+            <div className="lg:col-span-5 relative">
+              <RevealSection delay={200}>
+                <div className="relative w-full aspect-square max-w-md mx-auto">
+                  {/* Background gradient frame */}
+                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-forest/15 via-purple-500/10 to-forest/5 p-1 border border-forest/20 shadow-spatial backdrop-blur-xl">
+                    <div className="w-full h-full rounded-[22px] bg-sand/80 p-6 flex flex-col justify-between overflow-hidden relative">
 
-            {/* Right — visual cards */}
-            <RevealSection delay={250}>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="card p-6 bg-forest/[0.03] border-forest/10 hover:shadow-card-hover transition-shadow">
-                  <div className="w-12 h-12 rounded-2xl bg-forest/10 flex items-center justify-center mb-4">
-                    <Package size={24} className="text-forest" />
+                      {/* Floating Card 1: Restaurant/Bakery */}
+                      <div className="animate-float-slow absolute top-6 left-6 right-6 card p-4 border border-forest/15 bg-sand shadow-card z-20">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-forest text-sand flex items-center justify-center font-bold">
+                            <Store size={20} />
+                          </div>
+                          <div>
+                            <div className="text-xs font-semibold text-purple-600 uppercase">Verified Outlet</div>
+                            <div className="font-display font-bold text-forest">Artisan Bakery &amp; Cafe</div>
+                          </div>
+                          <div className="ml-auto text-xs font-bold badge bg-forest/10 text-forest">
+                            0.4 km away
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Connecting line illustration with electric purple pulse */}
+                      <div className="absolute top-28 bottom-28 left-1/2 -translate-x-1/2 w-0.5 bg-gradient-to-b from-purple-500 via-forest/30 to-purple-500 z-10">
+                        <div className="absolute top-1/2 -translate-y-1/2 -left-1.5 w-3.5 h-3.5 rounded-full bg-purple-600 animate-ping" />
+                      </div>
+
+                      {/* Floating Card 2: Food Listing with Price Comparison */}
+                      <div className="animate-float-delayed absolute bottom-6 left-6 right-6 card p-5 border border-forest/20 bg-forest text-sand shadow-warm z-20">
+                        <div className="flex items-start justify-between mb-3">
+                          <div>
+                            <span className="badge bg-purple-500 text-white text-[10px] uppercase mb-1">
+                              Surplus Special
+                            </span>
+                            <div className="font-display font-bold text-lg text-sand">
+                              Assorted Evening Pastry Box
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-xs line-through text-sand/60">₹300</div>
+                            <div className="text-lg font-bold text-gold">₹150</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-sand/80 pt-3 border-t border-sand/10">
+                          <span className="flex items-center gap-1">
+                            <Clock size={13} className="text-purple-400" /> Collect by 9:30 PM
+                          </span>
+                          <span className="font-semibold text-purple-300">4 portions left</span>
+                        </div>
+                      </div>
+
+                    </div>
                   </div>
-                  <h3 className="font-bold text-ink-900 mb-1">Surplus Created</h3>
-                  <p className="text-sm text-ink-600 leading-relaxed">
-                    Safe food goes unsold at the end of each day.
-                  </p>
                 </div>
-                <div className="card p-6 bg-forest/[0.03] border-forest/10 hover:shadow-card-hover transition-shadow">
-                  <div className="w-12 h-12 rounded-2xl bg-error-100 flex items-center justify-center mb-4">
-                    <TrendingUp size={24} className="text-error-500" />
-                  </div>
-                  <h3 className="font-bold text-ink-900 mb-1">Revenue Lost</h3>
-                  <p className="text-sm text-ink-600 leading-relaxed">
-                    Businesses absorb the cost of unsold inventory.
-                  </p>
-                </div>
-                <div className="card p-6 bg-forest/[0.03] border-forest/10 hover:shadow-card-hover transition-shadow">
-                  <div className="w-12 h-12 rounded-2xl bg-warning-100 flex items-center justify-center mb-4">
-                    <Leaf size={24} className="text-warning-700" />
-                  </div>
-                  <h3 className="font-bold text-ink-900 mb-1">Resources Wasted</h3>
-                  <p className="text-sm text-ink-600 leading-relaxed">
-                    Water, energy and effort go to waste along with the food.
-                  </p>
-                </div>
-                <div className="card p-6 bg-forest/[0.03] border-forest/10 hover:shadow-card-hover transition-shadow">
-                  <div className="w-12 h-12 rounded-2xl bg-gold/20 flex items-center justify-center mb-4">
-                    <Users size={24} className="text-ink-700" />
-                  </div>
-                  <h3 className="font-bold text-ink-900 mb-1">Demand Unmet</h3>
-                  <p className="text-sm text-ink-600 leading-relaxed">
-                    Affordable meal seekers have fewer accessible options.
-                  </p>
-                </div>
-              </div>
-            </RevealSection>
+              </RevealSection>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         SECTION C — OUR SOLUTION
+         PART 8 — THE CENTRAL PROBLEM LUCK BITE SOLVES
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="py-20 sm:py-28 bg-forest text-cream-100 relative overflow-hidden">
-        {/* Background pattern */}
-        <div className="absolute inset-0 opacity-[0.04]" aria-hidden="true">
+      <section className="py-24 bg-forest text-sand relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.03]" aria-hidden="true">
           <div
             className="w-full h-full"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 2px 2px, #FFF8EC 1px, transparent 0)',
-              backgroundSize: '32px 32px',
+                'radial-gradient(circle at 2px 2px, #e8dcc4 1px, transparent 0)',
+              backgroundSize: '36px 36px',
             }}
           />
         </div>
 
-        <div className="relative max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 relative z-10">
           <RevealSection>
-            <div className="text-center mb-14">
-              <span className="inline-block text-sm font-semibold text-gold uppercase tracking-wider mb-3">
-                Our Solution
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="inline-block text-xs font-semibold text-purple-400 uppercase tracking-widest mb-3">
+                Market Dynamics
               </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold leading-tight mb-6">
-                Introducing Luck Bite
+              <h2 className="text-3xl sm:text-5xl font-display font-bold text-sand mb-6">
+                A mismatch hiding in plain sight.
               </h2>
-              <p className="text-lg sm:text-xl text-cream-200/80 max-w-3xl mx-auto leading-relaxed">
-                Luck Bite connects food businesses with customers through a
-                platform where businesses can list safe surplus food at
-                discounted prices, and customers can discover, reserve and
-                collect it.
+              <p className="text-lg text-sand/80 leading-relaxed">
+                Modern food retail operates on expected demand. When reality differs,
+                valuable resources require a smarter bridge.
               </p>
             </div>
           </RevealSection>
 
-          {/* Value proposition cards */}
-          <div className="grid sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8">
             <RevealSection delay={100}>
-              <div className="rounded-2xl bg-cream-100/[0.07] border border-cream-100/10 p-7 sm:p-8 hover:bg-cream-100/[0.12] transition-colors">
-                <div className="w-14 h-14 rounded-2xl bg-gold/20 flex items-center justify-center mb-5">
-                  <Store size={28} className="text-gold" />
+              <div className="rounded-2xl bg-sand/5 border border-sand/10 p-8 hover:bg-sand/10 transition-all h-full flex flex-col justify-between">
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold mb-6 text-lg">
+                    01
+                  </div>
+                  <h3 className="text-xl font-bold text-sand mb-3">Food Businesses</h3>
+                  <p className="text-sand/70 text-sm leading-relaxed">
+                    Restaurants, bakeries and cafes prepare items based on demand forecasts.
+                    Unsold surplus at closing time reduces the revenue they can recover from fresh inventory.
+                  </p>
                 </div>
-                <h3 className="text-xl font-bold mb-3">For Businesses</h3>
-                <ul className="space-y-2.5 text-cream-200/70">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={18} className="text-gold mt-0.5 flex-shrink-0" />
-                    <span>Recover revenue from food that would otherwise go to waste</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={18} className="text-gold mt-0.5 flex-shrink-0" />
-                    <span>Set your own prices and collection windows</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={18} className="text-gold mt-0.5 flex-shrink-0" />
-                    <span>Manage reservations and verify pickups with QR codes</span>
-                  </li>
-                </ul>
+                <div className="mt-6 pt-4 border-t border-sand/10 text-xs font-semibold text-purple-300">
+                  Value recovery challenge
+                </div>
               </div>
             </RevealSection>
 
             <RevealSection delay={200}>
-              <div className="rounded-2xl bg-cream-100/[0.07] border border-cream-100/10 p-7 sm:p-8 hover:bg-cream-100/[0.12] transition-colors">
-                <div className="w-14 h-14 rounded-2xl bg-gold/20 flex items-center justify-center mb-5">
-                  <ShoppingBag size={28} className="text-gold" />
+              <div className="rounded-2xl bg-sand/5 border border-sand/10 p-8 hover:bg-sand/10 transition-all h-full flex flex-col justify-between">
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold mb-6 text-lg">
+                    02
+                  </div>
+                  <h3 className="text-xl font-bold text-sand mb-3">Customers</h3>
+                  <p className="text-sand/70 text-sm leading-relaxed">
+                    Many students, professionals and budget-conscious individuals look for quality,
+                    affordable meals and clear, transparent information on items, pricing and collection times.
+                  </p>
                 </div>
-                <h3 className="text-xl font-bold mb-3">For Customers</h3>
-                <ul className="space-y-2.5 text-cream-200/70">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={18} className="text-gold mt-0.5 flex-shrink-0" />
-                    <span>Discover quality food at discounted prices near you</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={18} className="text-gold mt-0.5 flex-shrink-0" />
-                    <span>Reserve items instantly with a secure pickup code</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={18} className="text-gold mt-0.5 flex-shrink-0" />
-                    <span>Collect from the business at your convenience</span>
-                  </li>
-                </ul>
+                <div className="mt-6 pt-4 border-t border-sand/10 text-xs font-semibold text-purple-300">
+                  Affordable accessibility
+                </div>
+              </div>
+            </RevealSection>
+
+            <RevealSection delay={300}>
+              <div className="rounded-2xl bg-sand/10 border border-purple-500/40 p-8 shadow-spatial transition-all h-full flex flex-col justify-between">
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold mb-6 text-lg shadow-lg">
+                    03
+                  </div>
+                  <h3 className="text-xl font-bold text-sand mb-3">The Missing Connection</h3>
+                  <p className="text-sand/80 text-sm leading-relaxed">
+                    An efficient digital marketplace is needed to connect suitable surplus food
+                    with nearby customers through simple, transparent reservations.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-sand/15 text-xs font-bold text-purple-400 flex items-center gap-1.5">
+                  <Sparkles size={14} /> Luck Bite creates that connection.
+                </div>
               </div>
             </RevealSection>
           </div>
@@ -452,194 +340,444 @@ export default function LandingPage({
       </section>
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         SECTION D — HOW IT WORKS
+         PART 6 — SCROLL-DRIVEN STORYTELLING (Scenes 1 to 4)
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="py-20 sm:py-28 bg-cream-100">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <RevealSection>
-            <div className="text-center mb-14">
-              <span className="inline-block text-sm font-semibold text-gold uppercase tracking-wider mb-3">
-                Simple Process
-              </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-ink-950 leading-tight">
-                How Luck Bite Works
-              </h2>
+      <section className="py-24 sm:py-32 px-6 sm:px-10 bg-sand relative">
+        <div className="max-w-7xl mx-auto space-y-28">
+
+          {/* SCENE 1 — THE CUSTOMER */}
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <RevealSection>
+                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20">
+                  Scene 01 • The Customer Experience
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
+                  "Your wallet called. It wants the discount, not a lecture."
+                </h2>
+                <p className="text-lg text-forest/80 leading-relaxed mb-6">
+                  Finding an affordable meal should not feel like solving a financial puzzle.
+                  Customers want good food, clear information and a price that makes sense.
+                </p>
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 size={20} className="text-purple-600 mt-1 flex-shrink-0" />
+                    <p className="text-sm text-forest/80">
+                      <strong>Transparent pricing:</strong> Illustrative example showing original price (₹300) reduced to ₹150.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 size={20} className="text-purple-600 mt-1 flex-shrink-0" />
+                    <p className="text-sm text-forest/80">
+                      <strong>Complete details:</strong> Full ingredient descriptions, quantities, and strict collection windows.
+                    </p>
+                  </div>
+                </div>
+              </RevealSection>
             </div>
-          </RevealSection>
 
-          <div className="grid md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto relative">
-            {/* Connecting line (desktop only) */}
-            <div
-              className="hidden md:block absolute top-24 left-[20%] right-[20%] h-[2px] bg-gradient-to-r from-forest/20 via-forest/10 to-forest/20"
-              aria-hidden="true"
-            />
-
-            {/* Step 1 */}
-            <RevealSection delay={0}>
-              <div className="group relative card p-7 sm:p-8 text-center hover:shadow-card-hover transition-all hover:-translate-y-1">
-                <div className="w-16 h-16 rounded-2xl bg-forest flex items-center justify-center mx-auto mb-5 shadow-warm group-hover:scale-110 transition-transform">
-                  <Store size={30} className="text-cream-100" />
+            <div className="lg:col-span-6">
+              <RevealSection delay={200}>
+                <div className="card-spatial p-8 bg-forest text-sand border border-forest/20">
+                  <div className="flex justify-between items-start mb-6">
+                    <div>
+                      <span className="badge bg-purple-500 text-white text-xs mb-2">
+                        Discover Food
+                      </span>
+                      <h3 className="text-xl font-display font-bold text-sand">
+                        Gourmet Sandwich &amp; Salad Box
+                      </h3>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-xs text-sand/60 line-through">₹300</span>
+                      <div className="text-2xl font-bold text-gold">₹150</div>
+                    </div>
+                  </div>
+                  <p className="text-sm text-sand/80 mb-6 leading-relaxed">
+                    Freshly prepared gourmet sandwich and garden salad from a nearby downtown cafe. Prepared today.
+                  </p>
+                  <div className="bg-sand/10 rounded-xl p-4 flex items-center justify-between text-xs">
+                    <span className="text-sand/90 flex items-center gap-1.5 font-medium">
+                      <Clock size={16} className="text-purple-400" /> Collection window: 8:00 PM – 9:00 PM
+                    </span>
+                    <span className="font-bold text-purple-300">2 left</span>
+                  </div>
                 </div>
-                <div className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gold text-forest text-sm font-bold mb-4">
-                  1
-                </div>
-                <h3 className="text-lg font-bold text-ink-950 mb-2">
-                  Businesses List Food
-                </h3>
-                <p className="text-ink-600 text-sm leading-relaxed">
-                  Food businesses list available surplus items, set discounted
-                  prices and specify collection times.
-                </p>
-              </div>
-            </RevealSection>
-
-            {/* Step 2 */}
-            <RevealSection delay={150}>
-              <div className="group relative card p-7 sm:p-8 text-center hover:shadow-card-hover transition-all hover:-translate-y-1">
-                <div className="w-16 h-16 rounded-2xl bg-forest flex items-center justify-center mx-auto mb-5 shadow-warm group-hover:scale-110 transition-transform">
-                  <ShoppingBag size={30} className="text-cream-100" />
-                </div>
-                <div className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gold text-forest text-sm font-bold mb-4">
-                  2
-                </div>
-                <h3 className="text-lg font-bold text-ink-950 mb-2">
-                  Customers Reserve
-                </h3>
-                <p className="text-ink-600 text-sm leading-relaxed">
-                  Customers discover nearby food and reserve the items they want
-                  with a secure pickup code.
-                </p>
-              </div>
-            </RevealSection>
-
-            {/* Step 3 */}
-            <RevealSection delay={300}>
-              <div className="group relative card p-7 sm:p-8 text-center hover:shadow-card-hover transition-all hover:-translate-y-1">
-                <div className="w-16 h-16 rounded-2xl bg-forest flex items-center justify-center mx-auto mb-5 shadow-warm group-hover:scale-110 transition-transform">
-                  <Utensils size={30} className="text-cream-100" />
-                </div>
-                <div className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gold text-forest text-sm font-bold mb-4">
-                  3
-                </div>
-                <h3 className="text-lg font-bold text-ink-950 mb-2">
-                  Collect &amp; Enjoy
-                </h3>
-                <p className="text-ink-600 text-sm leading-relaxed">
-                  Customers visit the outlet and collect their reserved food.
-                  Businesses verify pickup with a QR code.
-                </p>
-              </div>
-            </RevealSection>
+              </RevealSection>
+            </div>
           </div>
+
+          {/* SCENE 2 — THE BUSINESS */}
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <RevealSection>
+                <div className="card-spatial p-8 bg-sand border border-forest/20 shadow-spatial">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-2xl bg-forest text-sand flex items-center justify-center">
+                        <Store size={24} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-purple-600 uppercase">Business Dashboard</div>
+                        <div className="font-display font-bold text-forest text-lg">Active Surplus Manager</div>
+                      </div>
+                    </div>
+                    <span className="badge bg-forest text-sand">Verified</span>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="bg-forest/5 p-4 rounded-xl border border-forest/10 flex justify-between items-center">
+                      <div>
+                        <div className="font-bold text-forest text-sm">Artisan Sourdough Loaves (x3)</div>
+                        <div className="text-xs text-forest/60">Listed at 50% reduction</div>
+                      </div>
+                      <div className="text-right font-bold text-forest">₹180 <span className="text-xs line-through text-forest/50">₹360</span></div>
+                    </div>
+                    <div className="bg-forest/5 p-4 rounded-xl border border-forest/10 flex justify-between items-center">
+                      <div>
+                        <div className="font-bold text-forest text-sm">Assorted Pastries (x5)</div>
+                        <div className="text-xs text-forest/60">Collection by 9:30 PM</div>
+                      </div>
+                      <div className="text-right font-bold text-forest">₹250 <span className="text-xs line-through text-forest/50">₹500</span></div>
+                    </div>
+                  </div>
+                </div>
+              </RevealSection>
+            </div>
+
+            <div className="lg:col-span-6 order-1 lg:order-2 space-y-6">
+              <RevealSection delay={200}>
+                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20">
+                  Scene 02 • The Business Value
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
+                  "Closing time doesn't have to mean value disappears."
+                </h2>
+                <p className="text-lg text-forest/80 leading-relaxed mb-6">
+                  Food businesses prepare for expected demand, but actual demand can be unpredictable.
+                  At the end of a selling period, suitable food may remain available. A timely listing
+                  gives nearby customers an opportunity to purchase it at a reduced price while helping
+                  the business recover part of its value.
+                </p>
+                <div className="flex items-center gap-3 text-sm font-semibold text-forest">
+                  <TrendingUp size={20} className="text-purple-600" />
+                  <span>Recover revenue from inventory that would otherwise be lost.</span>
+                </div>
+              </RevealSection>
+            </div>
+          </div>
+
+          {/* SCENE 3 — THE CONNECTION */}
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <RevealSection>
+                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20">
+                  Scene 03 • The Marketplace Mechanism
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
+                  "One marketplace. Two sides. Shared value."
+                </h2>
+                <p className="text-lg text-forest/80 leading-relaxed mb-6">
+                  Luck Bite bridges the gap between local food creators and budget-conscious patrons
+                  through a seamless four-step flow.
+                </p>
+              </RevealSection>
+            </div>
+
+            <div className="lg:col-span-6">
+              <RevealSection delay={200}>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="card p-6 bg-forest text-sand border border-forest/20">
+                    <div className="w-10 h-10 rounded-xl bg-purple-500 text-white flex items-center justify-center font-bold mb-3">1</div>
+                    <h4 className="font-bold text-sand mb-1">Businesses List</h4>
+                    <p className="text-xs text-sand/80">Set items, discounted prices, and collection times.</p>
+                  </div>
+                  <div className="card p-6 bg-sand border border-forest/15">
+                    <div className="w-10 h-10 rounded-xl bg-forest text-sand flex items-center justify-center font-bold mb-3">2</div>
+                    <h4 className="font-bold text-forest mb-1">Customers Discover</h4>
+                    <p className="text-xs text-forest/70">Browse nearby listings and check details.</p>
+                  </div>
+                  <div className="card p-6 bg-sand border border-forest/15">
+                    <div className="w-10 h-10 rounded-xl bg-forest text-sand flex items-center justify-center font-bold mb-3">3</div>
+                    <h4 className="font-bold text-forest mb-1">Secure Reserve</h4>
+                    <p className="text-xs text-forest/70">Receive a secure pickup code instantly.</p>
+                  </div>
+                  <div className="card p-6 bg-forest text-sand border border-forest/20">
+                    <div className="w-10 h-10 rounded-xl bg-purple-500 text-white flex items-center justify-center font-bold mb-3">4</div>
+                    <h4 className="font-bold text-sand mb-1">Collect &amp; Enjoy</h4>
+                    <p className="text-xs text-sand/80">Verify with QR code at the outlet counter.</p>
+                  </div>
+                </div>
+              </RevealSection>
+            </div>
+          </div>
+
+          {/* SCENE 4 — THE BIGGER PICTURE */}
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <RevealSection>
+                <div className="card-spatial p-8 bg-forest text-sand border border-forest/20 shadow-spatial">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center">
+                      <Leaf size={24} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-purple-400 uppercase">Global Context</div>
+                      <div className="font-display font-bold text-sand text-lg">Resource Efficiency</div>
+                    </div>
+                  </div>
+                  <p className="text-sm text-sand/80 leading-relaxed mb-6">
+                    Food production requires significant land, water, energy, and agricultural inputs.
+                    Making better use of suitable surplus food helps optimize resources across the food system.
+                  </p>
+                  <div className="grid grid-cols-2 gap-4 text-center">
+                    <div className="bg-sand/10 p-4 rounded-xl">
+                      <div className="text-2xl font-bold text-gold">290M</div>
+                      <div className="text-xs text-sand/70 mt-1">Tonnes (Food service globally)</div>
+                    </div>
+                    <div className="bg-sand/10 p-4 rounded-xl">
+                      <div className="text-2xl font-bold text-purple-400">8–10%</div>
+                      <div className="text-xs text-sand/70 mt-1">Global GHG emissions share</div>
+                    </div>
+                  </div>
+                </div>
+              </RevealSection>
+            </div>
+
+            <div className="lg:col-span-6 order-1 lg:order-2 space-y-6">
+              <RevealSection delay={200}>
+                <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20">
+                  Scene 04 • The Broader Context
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-display font-bold text-forest mt-3 mb-4">
+                  "The plate is empty. The footprint isn't."
+                </h2>
+                <p className="text-lg text-forest/80 leading-relaxed mb-6">
+                  Food has a resource footprint long before it reaches the plate.
+                  Making responsible use of suitable surplus food is one small part
+                  of a much larger resource-efficiency challenge.
+                </p>
+                <div className="flex items-center gap-3 text-sm font-semibold text-forest">
+                  <ShieldCheck size={20} className="text-purple-600" />
+                  <span>Aligned with global sustainability and responsible consumption principles.</span>
+                </div>
+              </RevealSection>
+            </div>
+          </div>
+
         </div>
       </section>
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         SECTION E — INTENDED IMPACT
+         PART 7 — RESEARCH & ARTICLE SECTION
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="py-20 sm:py-28 bg-sage-50">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+      <section className="py-24 sm:py-32 bg-forest text-sand relative">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <RevealSection>
-            <div className="text-center mb-14">
-              <span className="inline-block text-sm font-semibold text-gold uppercase tracking-wider mb-3">
-                Intended Impact
+            <div className="text-center max-w-3xl mx-auto mb-20">
+              <span className="inline-block text-xs font-semibold text-purple-400 uppercase tracking-widest mb-3">
+                Editorial &amp; Evidence
               </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-ink-950 leading-tight">
-                Small Actions.
-                <br className="hidden sm:block" /> Meaningful Impact.
+              <h2 className="text-3xl sm:text-5xl font-display font-bold text-sand mb-6">
+                Beyond the Plate — Research, People &amp; Possibilities
               </h2>
-            </div>
-          </RevealSection>
-
-          {/* Impact metrics */}
-          <div className="grid sm:grid-cols-3 gap-6 max-w-4xl mx-auto mb-12">
-            <RevealSection delay={0}>
-              <div className="card p-7 text-center bg-cream-100 hover:shadow-card-hover transition-shadow">
-                <div className="w-14 h-14 rounded-2xl bg-forest/10 flex items-center justify-center mx-auto mb-4">
-                  <Leaf size={28} className="text-forest" />
-                </div>
-                <div className="text-3xl sm:text-4xl font-display font-bold text-forest mb-1">
-                  <AnimatedCounter end={42} suffix=" kg" />
-                </div>
-                <p className="text-sm text-ink-600 font-medium">Food Recovered</p>
-                <p className="text-xs text-ink-400 mt-1">(Sample / demo data)</p>
-              </div>
-            </RevealSection>
-
-            <RevealSection delay={150}>
-              <div className="card p-7 text-center bg-cream-100 hover:shadow-card-hover transition-shadow">
-                <div className="w-14 h-14 rounded-2xl bg-gold/20 flex items-center justify-center mx-auto mb-4">
-                  <TrendingUp size={28} className="text-gold" />
-                </div>
-                <div className="text-3xl sm:text-4xl font-display font-bold text-forest mb-1">
-                  <AnimatedCounter end={6800} prefix="₹" />
-                </div>
-                <p className="text-sm text-ink-600 font-medium">
-                  Revenue Recovered for Businesses
-                </p>
-                <p className="text-xs text-ink-400 mt-1">(Sample / demo data)</p>
-              </div>
-            </RevealSection>
-
-            <RevealSection delay={300}>
-              <div className="card p-7 text-center bg-cream-100 hover:shadow-card-hover transition-shadow">
-                <div className="w-14 h-14 rounded-2xl bg-forest/10 flex items-center justify-center mx-auto mb-4">
-                  <Heart size={28} className="text-forest" />
-                </div>
-                <div className="text-3xl sm:text-4xl font-display font-bold text-forest mb-1">
-                  <AnimatedCounter end={85} />
-                </div>
-                <p className="text-sm text-ink-600 font-medium">
-                  Successful Collections
-                </p>
-                <p className="text-xs text-ink-400 mt-1">(Sample / demo data)</p>
-              </div>
-            </RevealSection>
-          </div>
-
-          <RevealSection delay={200}>
-            <div className="max-w-2xl mx-auto text-center">
-              <p className="text-ink-600 leading-relaxed text-base sm:text-lg">
-                Luck Bite aims to reduce avoidable food waste while helping
-                businesses recover value from safe surplus food — creating a
-                system where good food reaches people who want it, instead of
-                going to waste.
+              <p className="text-lg text-sand/80 leading-relaxed">
+                Examining the economics, consumer behavior, and environmental context behind surplus food distribution.
               </p>
             </div>
           </RevealSection>
+
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* ARTICLE A — CUSTOMER STORY */}
+            <RevealSection delay={100}>
+              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/10 transition-all">
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="badge bg-purple-500/20 text-purple-300 text-xs">Customer Study</span>
+                    <span className="text-xs text-sand/50">2026</span>
+                  </div>
+                  <h3 className="text-xl font-display font-bold text-sand mb-4 leading-snug">
+                    "Your wallet called. It wants the discount, not a lecture."
+                  </h3>
+                  <p className="text-sm text-sand/80 leading-relaxed mb-6">
+                    Customers are not necessarily looking for charity. They want convenient, affordable food
+                    that is clearly described and worth buying.
+                  </p>
+                  <div className="bg-sand/10 rounded-2xl p-4 mb-6 text-xs space-y-2 border border-sand/10">
+                    <div className="font-bold text-gold">Research Insight:</div>
+                    <p className="text-sand/90">
+                      "Designing demand: consumer value construction in food rescue apps" (Lin, Legendre &amp; Ding, 2026,
+                      <em>International Journal of Contemporary Hospitality Management</em>). Discount ratio, product descriptions,
+                      and safety details heavily influence consumer decisions.
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-4 border-t border-sand/10 flex items-center justify-between">
+                  <span className="text-xs text-sand/60">DOI: 10.1108/IJCHM-04-2025-0626</span>
+                  <a
+                    href="https://doi.org/10.1108/IJCHM-04-2025-0626"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-purple-400 hover:text-purple-300"
+                  >
+                    Read Source <ExternalLink size={14} />
+                  </a>
+                </div>
+              </div>
+            </RevealSection>
+
+            {/* ARTICLE B — BUSINESS CASE STUDY */}
+            <RevealSection delay={200}>
+              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/10 transition-all">
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="badge bg-purple-500/20 text-purple-300 text-xs">Business Case</span>
+                    <span className="text-xs text-sand/50">Dec 2025</span>
+                  </div>
+                  <h3 className="text-xl font-display font-bold text-sand mb-4 leading-snug">
+                    "An unsold bagel became a customer-acquisition opportunity."
+                  </h3>
+                  <p className="text-sm text-sand/80 leading-relaxed mb-6">
+                    Kismet Bagels in Philadelphia generated $19,544 in reported revenue across 5,622 redistributed meals.
+                    51% of surveyed patrons visited for the first time through the platform, and 78% planned to return.
+                  </p>
+                  <div className="bg-sand/10 rounded-2xl p-4 mb-6 text-xs space-y-2 border border-sand/10">
+                    <div className="font-bold text-gold">Commercial Lesson:</div>
+                    <p className="text-sand/90">
+                      Surplus sales recover value from available inventory while introducing businesses to new local customers
+                      who frequently make additional purchases during pickup (Too Good To Go partner case study, Dec 2025).
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-4 border-t border-sand/10 flex items-center justify-between">
+                  <span className="text-xs text-sand/60">Too Good To Go / INSEAD</span>
+                  <a
+                    href="https://www.toogoodtogo.com/en-us/blog/kismet-bagels"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-purple-400 hover:text-purple-300"
+                  >
+                    Read Source <ExternalLink size={14} />
+                  </a>
+                </div>
+              </div>
+            </RevealSection>
+
+            {/* ARTICLE C — ENVIRONMENT & RESOURCES */}
+            <RevealSection delay={300}>
+              <div className="rounded-3xl bg-sand/5 border border-sand/15 p-8 flex flex-col justify-between h-full hover:bg-sand/10 transition-all">
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="badge bg-purple-500/20 text-purple-300 text-xs">Environment</span>
+                    <span className="text-xs text-sand/50">2024</span>
+                  </div>
+                  <h3 className="text-xl font-display font-bold text-sand mb-4 leading-snug">
+                    "The plate is empty. The footprint isn't."
+                  </h3>
+                  <p className="text-sm text-sand/80 leading-relaxed mb-6">
+                    UNEP's 2024 Index report estimates 1.05 billion tonnes of total global food waste in 2022,
+                    with the food-service sector accounting for approximately 290 million tonnes.
+                  </p>
+                  <div className="bg-sand/10 rounded-2xl p-4 mb-6 text-xs space-y-2 border border-sand/10">
+                    <div className="font-bold text-gold">Environmental Context:</div>
+                    <p className="text-sand/90">
+                      FAO estimates that food loss and uneaten food across the food system are associated with
+                      8–10% of global greenhouse gas emissions. Resource efficiency matters long before the plate.
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-4 border-t border-sand/10 flex items-center justify-between">
+                  <span className="text-xs text-sand/60">UNEP &amp; FAO Reports</span>
+                  <a
+                    href="https://wedocs.unep.org/bitstream/handle/20.500.11822/45275/Food-Waste-Index-2024-key-messages.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-purple-400 hover:text-purple-300"
+                  >
+                    Read Source <ExternalLink size={14} />
+                  </a>
+                </div>
+              </div>
+            </RevealSection>
+          </div>
         </div>
       </section>
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         SECTION F — FINAL CTA
+         PART 11 — IMPACT SECTION (Mandatory Removal of Demo Metrics)
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="py-20 sm:py-28 bg-cream-100">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+      <section className="py-24 sm:py-32 bg-sand">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 text-center">
           <RevealSection>
-            <div className="relative rounded-3xl bg-forest overflow-hidden">
-              {/* Background decoration */}
-              <div className="absolute inset-0 opacity-[0.05]" aria-hidden="true">
-                <div
-                  className="w-full h-full"
-                  style={{
-                    backgroundImage:
-                      'radial-gradient(circle at 2px 2px, #FFF8EC 1px, transparent 0)',
-                    backgroundSize: '40px 40px',
-                  }}
-                />
-              </div>
-              <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-gold/10 blur-3xl" />
-              <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-cream-100/5 blur-3xl" />
+            <span className="badge bg-purple-500/10 text-purple-700 border border-purple-500/20 mb-3">
+              Intended Benefits
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-display font-bold text-forest mb-6">
+              Small Actions. Meaningful Impact.
+            </h2>
+            <p className="text-lg text-forest/80 max-w-3xl mx-auto leading-relaxed mb-16">
+              Luck Bite aims to reduce avoidable food loss while helping businesses recover value
+              from safe surplus food — creating a system where good food reaches people who want it.
+            </p>
+          </RevealSection>
 
-              <div className="relative px-8 py-16 sm:px-16 sm:py-20 text-center">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-cream-100 leading-tight mb-5">
-                  Be Part of a Better
-                  <br className="hidden sm:block" /> Food System.
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <RevealSection delay={100}>
+              <div className="card p-8 text-center bg-sand border border-forest/15 shadow-card h-full flex flex-col items-center">
+                <div className="w-16 h-16 rounded-2xl bg-forest/10 text-forest flex items-center justify-center mb-6">
+                  <Store size={30} />
+                </div>
+                <h3 className="font-bold text-forest text-lg mb-3">Value Recovery for Businesses</h3>
+                <p className="text-sm text-forest/70 leading-relaxed">
+                  Helping food creators recover economic value from suitable unsold surplus inventory at the end of the day.
+                </p>
+              </div>
+            </RevealSection>
+
+            <RevealSection delay={200}>
+              <div className="card p-8 text-center bg-sand border border-forest/15 shadow-card h-full flex flex-col items-center">
+                <div className="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-700 flex items-center justify-center mb-6">
+                  <ShoppingBag size={30} />
+                </div>
+                <h3 className="font-bold text-forest text-lg mb-3">Affordable Access</h3>
+                <p className="text-sm text-forest/70 leading-relaxed">
+                  Giving customers convenient access to quality surplus meals from nearby local establishments at reduced prices.
+                </p>
+              </div>
+            </RevealSection>
+
+            <RevealSection delay={300}>
+              <div className="card p-8 text-center bg-sand border border-forest/15 shadow-card h-full flex flex-col items-center">
+                <div className="w-16 h-16 rounded-2xl bg-forest/10 text-forest flex items-center justify-center mb-6">
+                  <Leaf size={30} />
+                </div>
+                <h3 className="font-bold text-forest text-lg mb-3">Responsible Consumption</h3>
+                <p className="text-sm text-forest/70 leading-relaxed">
+                  Supporting sustainable food redistribution principles that optimize available agricultural and culinary resources.
+                </p>
+              </div>
+            </RevealSection>
+          </div>
+        </div>
+      </section>
+
+      {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         PART 12 — FINAL CTA
+         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
+      <section className="py-20 sm:py-28 px-6 sm:px-10 bg-sand">
+        <div className="max-w-7xl mx-auto">
+          <RevealSection>
+            <div className="relative rounded-3xl bg-forest overflow-hidden shadow-spatial border border-forest/20">
+              {/* Background ambient glow */}
+              <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-purple-500/20 blur-3xl pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-sand/10 blur-3xl pointer-events-none" />
+
+              <div className="relative px-8 py-16 sm:px-16 sm:py-24 text-center max-w-4xl mx-auto">
+                <h2 className="text-3xl sm:text-5xl font-display font-bold text-sand leading-tight mb-6">
+                  Be Part of a Better Food System.
                 </h2>
-                <p className="text-lg text-cream-200/70 max-w-2xl mx-auto leading-relaxed mb-10">
-                  Whether you're looking for affordable food or running a food
-                  business, Luck Bite gives you a way to make surplus food more
-                  valuable.
+                <p className="text-lg sm:text-xl text-sand/80 max-w-2xl mx-auto leading-relaxed mb-10">
+                  Whether you're looking for affordable food or running a food business,
+                  Luck Bite gives you a way to make surplus food more valuable.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                   <button
@@ -655,10 +793,10 @@ export default function LandingPage({
                   </button>
                   <button
                     onClick={onSelectBusiness}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-cream-100/10 border border-cream-100/20 px-8 py-4 font-semibold text-cream-100 transition-all hover:bg-cream-100/15 active:scale-[0.98] w-full sm:w-auto group"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-sand/10 border border-sand/25 px-8 py-4 font-semibold text-sand transition-all hover:bg-sand/20 active:scale-[0.98] w-full sm:w-auto group"
                   >
                     <Store size={20} />
-                    Join as a Business
+                    List Your Food
                     <ArrowRight
                       size={18}
                       className="transition-transform group-hover:translate-x-1"
@@ -672,23 +810,22 @@ export default function LandingPage({
       </section>
 
       {/* ──────── FOOTER ──────── */}
-      <footer className="border-t border-ink-900/5 bg-cream-100 py-10">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
+      <footer className="border-t border-forest/15 bg-sand py-12">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-3">
               <Logo size="sm" />
-              <span className="text-xs text-ink-400">
+              <span className="text-xs text-forest/70 font-medium">
                 Turning Safe Surplus into Affordable Meals.
               </span>
             </div>
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-              <p className="text-sm text-ink-500">
-                Demo prototype for Eureka Junior — no real payments or SMS
-                verification.
+            <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 text-center sm:text-left">
+              <p className="text-xs text-forest/60">
+                Demo prototype for Eureka Junior — research references cited per academic standards.
               </p>
               <a
                 href="#admin"
-                className="text-xs text-ink-400 hover:text-ink-700 hover:underline transition-colors"
+                className="text-xs text-purple-700 hover:underline font-semibold"
               >
                 Admin Portal
               </a>
