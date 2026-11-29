@@ -133,20 +133,6 @@ export default function NearbyPanel({ nearby }: { nearby: NearbySettings }) {
             })}
           </div>
         </div>
-        <div className="flex items-center gap-3 sm:ml-auto">
-          <label htmlFor="nearby-sort" className="text-xs font-semibold uppercase tracking-wide text-moss">
-            Sort
-          </label>
-          <select
-            id="nearby-sort"
-            value={nearby.sortBy}
-            onChange={(e) => nearby.setSortBy(e.target.value === 'time' ? 'time' : 'distance')}
-            className="input-field !w-auto min-w-0 flex-1 !py-2 text-sm sm:flex-none"
-          >
-            <option value="distance">Nearest first</option>
-            <option value="time">Collection ending soonest</option>
-          </select>
-        </div>
       </div>
 
       {errorBox}

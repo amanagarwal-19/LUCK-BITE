@@ -18,6 +18,10 @@ export function friendlyListingError(error: DbErrorLike): string {
   if (code === '42501' || code === 'PGRST301' || message.includes('row-level security')) {
     return "We couldn't save this listing. Please make sure you are signed in and your business is verified.";
   }
+  // The food type (vegetarian / non-vegetarian) is required
+  if (message.includes('food type')) {
+    return 'Please choose whether this item is vegetarian or non-vegetarian.';
+  }
   // A rule on the data was broken (for example the discounted price is higher than the original)
   if (code === '23514') {
     return 'Please check the prices and quantity. The discounted price cannot be higher than the original price.';
