@@ -3,12 +3,13 @@ import { ChevronDown, CheckCircle2, Send, Mail, Heart, Leaf, Users, ShieldCheck,
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/AuthContext';
 import { SUPPORT_EMAIL, POLICIES_LAST_UPDATED } from '@/lib/config';
+import HowItWorks from '@/components/HowItWorks';
 
 function PageShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <div className="max-w-3xl mx-auto px-5 sm:px-8 py-6">
-      <h1 className="text-2xl sm:text-3xl font-bold text-ink-900 mb-1">{title}</h1>
-      {subtitle && <p className="text-ink-600 text-sm mb-6">{subtitle}</p>}
+      <h1 className="text-2xl sm:text-3xl font-bold text-forest-900 mb-1">{title}</h1>
+      {subtitle && <p className="text-moss text-sm mb-6">{subtitle}</p>}
       <div className="space-y-5">{children}</div>
     </div>
   );
@@ -17,8 +18,8 @@ function PageShell({ title, subtitle, children }: { title: string; subtitle?: st
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="card p-5 sm:p-6">
-      <h2 className="text-lg font-bold text-ink-900 mb-2">{title}</h2>
-      <div className="text-sm text-ink-700 leading-relaxed space-y-2">{children}</div>
+      <h2 className="text-lg font-bold text-forest-900 mb-2">{title}</h2>
+      <div className="text-sm text-forest-900/85 leading-relaxed space-y-2">{children}</div>
     </section>
   );
 }
@@ -365,13 +366,12 @@ export function AboutPage() {
       </div>
 
       <Section title="How it works">
-        <Bullets
-          items={[
-            'Verified food businesses list their surplus meals and food items with a price, a quantity and a time to collect by.',
-            'You find meals near you in Discover Food and reserve the ones you want.',
-            'You collect from the business within 1 hour of reserving, using your pickup code.',
-          ]}
-        />
+        <p>
+          Verified food businesses list their surplus meals and food items with a price, a quantity and a time to
+          collect by. Then:
+        </p>
+        <HowItWorks className="pt-1" />
+        <p className="pt-1 text-xs text-moss">You collect from the business within 1 hour of reserving, using your pickup code.</p>
       </Section>
 
       <Section title="Where we are today">

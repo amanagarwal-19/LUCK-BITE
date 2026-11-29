@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogOut, KeyRound, MailCheck } from 'lucide-react';
+import { LogOut, KeyRound, MailCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { supabase } from '@/lib/supabase';
 import PhoneInput from '@/components/PhoneInput';
@@ -36,17 +36,17 @@ export default function AccountPage({ onSignInClick }: { onSignInClick: () => vo
   }, [user?.id, role]);
 
   if (loading) {
-    return <p className="text-center text-ink-500 py-16 text-sm">Loading your account…</p>;
+    return <p className="text-center text-moss py-16 text-sm">Loading your account…</p>;
   }
 
   if (!user) {
     return (
       <div className="card p-8 text-center max-w-md mx-auto">
-        <h2 className="text-xl font-bold text-ink-900 mb-2">Sign in to your account</h2>
-        <p className="text-ink-600 text-sm mb-5">
+        <h2 className="text-xl font-bold text-forest-900 mb-2">Sign in to your account</h2>
+        <p className="text-moss text-sm mb-5">
           Sign in or create an account to view and manage your profile.
         </p>
-        <button onClick={onSignInClick} className="btn-primary">Sign in as Customer</button>
+        <button onClick={onSignInClick} className="btn-primary lb-press">Sign in as Customer</button>
       </div>
     );
   }
@@ -89,39 +89,57 @@ export default function AccountPage({ onSignInClick }: { onSignInClick: () => vo
     }
   };
 
-  return (
-    <div>
-      <h1 className="text-2xl sm:text-3xl font-bold text-ink-900 mb-1">My Account</h1>
-      <p className="text-ink-600 text-sm mb-5">Manage your profile and sign-in details.</p>
+  const roleLabel = role === 'business' ? 'Business Account' : role === 'admin' ? 'Admin' : 'Customer Account';
 
-      <div className="card p-4 sm:p-6 max-w-2xl">
+  return (
+    <div className="max-w-2xl">
+      <h1 className="text-2xl sm:text-3xl font-bold text-forest-900 mb-1">My Account</h1>
+      <p className="text-moss text-sm mb-5">Manage your profile and sign-in details.</p>
+
+      <div className="space-y-4">
         {/* Profile summary */}
-        <div className="flex items-center gap-4">
-          <div className={`w-14 h-14 rounded-full ${role === 'business' ? 'bg-ink-900' : 'bg-orange-500'} text-cream-100 flex items-center justify-center text-2xl font-bold flex-shrink-0`}>
+        <div className="card flex items-center gap-4 p-4 sm:p-5">
+          <div
+            className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-lg font-bold text-white ring-4 ring-subtle ${
+              role === 'business' ? 'bg-forest-900' : 'bg-orange-500'
+            }`}
+            aria-hidden="true"
+          >
             {initial}
           </div>
-          <div className="min-w-0">
-            <h2 className="text-xl font-bold text-ink-900 truncate">{fullName || 'Your account'}</h2>
-            <p className="text-ink-600 text-sm truncate">{email}</p>
-            <span className={`badge mt-1.5 ${role === 'business' ? 'bg-ink-900 text-cream-100' : 'bg-orange-100 text-orange-700'}`}>
-              {role === 'business' ? 'Business Account' : role === 'admin' ? 'Admin' : 'Customer Account'}
-            </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate font-display text-lg font-bold leading-tight text-forest-900">{fullName || 'Your account'}</h2>
+            <p className="truncate text-sm text-moss">{email}</p>
           </div>
+          <span
+            className={`badge hidden flex-shrink-0 sm:inline-flex ${
+              role === 'business' ? 'bg-forest-900 text-white' : 'bg-orange-50 text-orange-700 ring-1 ring-orange-200'
+            }`}
+          >
+            {roleLabel}
+          </span>
         </div>
+        <span
+          className={`badge -mt-2 sm:hidden ${
+            role === 'business' ? 'bg-forest-900 text-white' : 'bg-orange-50 text-orange-700 ring-1 ring-orange-200'
+          }`}
+        >
+          {roleLabel}
+        </span>
 
         {role === 'business' && (
-          <div className="mt-6 rounded-xl bg-orange-50 border border-orange-200 p-4 text-sm text-ink-700">
-            <p className="font-medium text-orange-800 mb-1">Business Account</p>
-            <p className="text-xs text-ink-600">
+          <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm text-forest-900">
+            <p className="font-semibold text-orange-800 mb-1">Business Account</p>
+            <p className="text-xs text-forest/75">
               This account is registered for business operations. You can manage your restaurant, surplus food listings, and pickup verifications in the Business Portal.
             </p>
           </div>
         )}
 
         {role !== 'business' && (
-          <section className="mt-6 pt-6 border-t border-ink-900/5">
-            <h3 className="font-bold text-ink-900">Your details</h3>
-            <p className="text-sm text-ink-500 mt-0.5 mb-5">
+          <section className="card p-4 sm:p-6" aria-labelledby="account-details-heading">
+            <h3 id="account-details-heading" className="font-sans font-bold text-forest-900">Personal details</h3>
+            <p className="mt-0.5 mb-5 text-sm text-moss">
               Businesses use your mobile number to reach you about a pickup.
             </p>
 
@@ -129,13 +147,13 @@ export default function AccountPage({ onSignInClick }: { onSignInClick: () => vo
               <div>
                 <label htmlFor="account-phone" className="label-field">Mobile number</label>
                 <PhoneInput id="account-phone" value={phone} onChange={setPhone} />
-                <p className="text-xs text-ink-400 mt-1.5">10 digits, numbers only.</p>
+                <p className="mt-1.5 text-xs text-moss">10 digits, numbers only.</p>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-5">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="account-dob" className="label-field">
-                    Date of birth <span className="text-ink-400 font-normal">(optional)</span>
+                    Date of birth <span className="font-normal text-moss">(optional)</span>
                   </label>
                   <input
                     id="account-dob"
@@ -148,7 +166,7 @@ export default function AccountPage({ onSignInClick }: { onSignInClick: () => vo
                 </div>
                 <div>
                   <label htmlFor="account-gender" className="label-field">
-                    Gender <span className="text-ink-400 font-normal">(optional)</span>
+                    Gender <span className="font-normal text-moss">(optional)</span>
                   </label>
                   <select
                     id="account-gender"
@@ -165,17 +183,17 @@ export default function AccountPage({ onSignInClick }: { onSignInClick: () => vo
               </div>
 
               {profileMessage && (
-                <p className="rounded-xl bg-green-50 border border-green-400/30 px-3.5 py-2.5 text-sm text-green-600">
-                  {profileMessage}
+                <p role="status" className="flex animate-fade-in items-start gap-2 rounded-xl border border-green-300/60 bg-green-50 px-3.5 py-2.5 text-sm font-medium text-green-700">
+                  <CheckCircle2 size={16} className="mt-0.5 flex-shrink-0" /> {profileMessage}
                 </p>
               )}
               {profileError && (
-                <p className="rounded-xl bg-error-100 border border-error-500/20 px-3.5 py-2.5 text-sm text-error-700">
-                  {profileError}
+                <p role="alert" className="flex items-start gap-2 rounded-xl border border-error-500/20 bg-error-100 px-3.5 py-2.5 text-sm text-error-700">
+                  <AlertCircle size={16} className="mt-0.5 flex-shrink-0" /> {profileError}
                 </p>
               )}
 
-              <button onClick={handleSaveProfile} disabled={savingProfile} className="btn-primary w-full sm:w-auto">
+              <button onClick={handleSaveProfile} disabled={savingProfile} className="btn-primary lb-press w-full sm:w-auto">
                 {savingProfile ? 'Saving…' : 'Save details'}
               </button>
             </div>
@@ -183,27 +201,31 @@ export default function AccountPage({ onSignInClick }: { onSignInClick: () => vo
         )}
 
         {/* Sign-in and session actions */}
-        <section className="mt-6 pt-6 border-t border-ink-900/5">
-          <h3 className="font-bold text-ink-900">Sign-in &amp; security</h3>
-          <p className="text-sm text-ink-500 mt-0.5 mb-4">Reset your password or sign out of this device.</p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button onClick={handleReset} disabled={busy} className="btn-secondary w-full sm:w-auto">
+        <section className="card p-4 sm:p-6" aria-labelledby="account-security-heading">
+          <h3 id="account-security-heading" className="font-sans font-bold text-forest-900">Account security</h3>
+          <p className="mt-0.5 mb-4 text-sm text-moss">Reset your password or sign out of this device.</p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button onClick={handleReset} disabled={busy} className="btn-secondary lb-press w-full sm:w-auto">
               <KeyRound size={16} /> {busy ? 'Sending…' : 'Reset password'}
             </button>
             <button
               onClick={() => signOut()}
-              className="btn-secondary w-full sm:w-auto hover:!text-error-700 hover:!border-error-500/40"
+              className="btn-secondary lb-press w-full sm:w-auto hover:!text-error-700 hover:!border-error-500/40"
             >
               <LogOut size={16} /> Sign out
             </button>
           </div>
 
           {message && (
-            <p className="mt-4 flex items-start gap-2 text-sm text-green-600">
+            <p role="status" className="mt-4 flex animate-fade-in items-start gap-2 rounded-xl border border-green-300/60 bg-green-50 px-3.5 py-2.5 text-sm font-medium text-green-700">
               <MailCheck size={16} className="mt-0.5 shrink-0" /> {message}
             </p>
           )}
-          {error && <p className="mt-4 text-sm text-error-700">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-error-500/20 bg-error-100 px-3.5 py-2.5 text-sm text-error-700">
+              <AlertCircle size={16} className="mt-0.5 flex-shrink-0" /> {error}
+            </p>
+          )}
         </section>
       </div>
     </div>

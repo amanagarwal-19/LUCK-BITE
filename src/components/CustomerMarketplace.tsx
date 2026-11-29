@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
-import { MapPin, Clock, Tag, Search, SlidersHorizontal, Package, ArrowLeft, CheckCircle2, ShoppingBag, Store, ClipboardList, User as UserIcon, LogOut, Navigation, Menu, Heart, HelpCircle, Info, ShieldCheck, FileText, Utensils } from 'lucide-react';
+import { MapPin, Clock, Search, SlidersHorizontal, Package, ArrowLeft, ArrowRight, CheckCircle2, ShoppingBag, Store, ClipboardList, User as UserIcon, LogOut, Navigation, Menu, Heart, HelpCircle, Info, ShieldCheck, FileText, X, AlertTriangle } from 'lucide-react';
 import { useListings, useNearbyListings } from '@/hooks/useData';
 import { supabase } from '@/lib/supabase';
 import { getSessionId } from '@/lib/session';
@@ -15,6 +15,8 @@ import { useAuth } from '@/lib/AuthContext';
 import { availabilityText, isListingAvailable } from '@/lib/utils';
 import NearbyPanel from '@/components/NearbyPanel';
 import PickupQr from '@/components/PickupQr';
+import FoodImage from '@/components/FoodImage';
+import HowItWorks from '@/components/HowItWorks';
 import HoldTimer from '@/components/HoldTimer';
 import { useNearbySettings, formatDistance, formatTimeLeft, mapUrl, RADIUS_OPTIONS } from '@/lib/nearby';
 import PhoneInput from '@/components/PhoneInput';
@@ -76,6 +78,10 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
   }, [listings, category, maxPrice, search]);
 
   const activeFilterCount = (category !== 'all' ? 1 : 0) + (maxPrice ? 1 : 0);
+  // The category chips are always visible, so the Filters button only counts the hidden price limit
+  const priceFilterCount = maxPrice ? 1 : 0;
+  // Is anything available at all (ignoring the location radius)? Used to word the empty state correctly
+  const anythingAvailable = allListings.listings.some((l) => isListingAvailable(l, nowMs));
   const hasSearchOrFilters = activeFilterCount > 0 || search.trim() !== '';
   const nextRadius = RADIUS_OPTIONS.find((r) => r > nearby.radiusKm);
   const clearSearchAndFilters = () => {
@@ -111,9 +117,9 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
   };
 
   return (
-    <div className="min-h-screen bg-cream-100">
+    <div className="customer-theme min-h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-cream-50/90 backdrop-blur border-b border-ink-900/5">
+      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-3.5 flex items-center gap-4">
           {!user && (
             <button onClick={onBack} className="btn-ghost -ml-2">
@@ -149,7 +155,7 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
           </div>
         </div>
         {/* Tabs */}
-        <div className="max-w-6xl mx-auto px-2 sm:px-8 flex items-stretch border-t border-ink-900/5">
+        <div className="max-w-6xl mx-auto px-2 sm:px-8 flex items-stretch border-t border-line">
           <TabButton active={tab === 'marketplace'} onClick={() => setTab('marketplace')} icon={<Package size={18} />}>
             Discover Food
           </TabButton>
@@ -168,142 +174,166 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
         </div>
       </header>
 
-         {tab === 'marketplace' && (
-         <>
-      {/* Search + Filters */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-4">
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink-900 mb-1">Discover Food</h1>
-        <p className="text-ink-600 text-sm mb-5">
-          Discover discounted surplus food from local businesses and reserve items for pickup.
-        </p>
+      {tab === 'marketplace' && (
+        <>
+          <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-5 sm:pt-7 pb-3">
+            <h1 className="text-2xl sm:text-3xl font-bold text-forest-900">Discover Food</h1>
+            <p className="mt-1 mb-4 text-sm text-moss">
+              Discounted surplus food from local businesses, reserved for pickup.
+            </p>
 
-        <NearbyPanel nearby={nearby} />
+            <NearbyPanel nearby={nearby} />
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
-            <input
-              type="search"
-              aria-label="Search food or businesses"
-              placeholder="Search food or businesses…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="input-field pl-10"
-            />
-          </div>
-          <button
-            onClick={() => setShowFilters((v) => !v)}
-            aria-expanded={showFilters}
-            className="btn-secondary sm:w-auto"
-          >
-            <SlidersHorizontal size={18} /> Filters
-            {activeFilterCount > 0 && (
-              <span className="ml-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange-500 px-1.5 text-[11px] font-bold text-cream-100">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-        </div>
+            {/* Search + filter button */}
+            <div className="flex gap-2.5">
+              <div className="relative flex-1 min-w-0">
+                <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-moss" />
+                <input
+                  type="search"
+                  aria-label="Search food or businesses"
+                  placeholder="Search food or businesses…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="input-field !py-3 pl-10"
+                />
+              </div>
+              <button
+                onClick={() => setShowFilters((v) => !v)}
+                aria-expanded={showFilters}
+                aria-controls="price-filter-panel"
+                className="btn-secondary lb-press flex-shrink-0 !px-4 !py-3"
+              >
+                <SlidersHorizontal size={18} /> <span>Filters</span>
+                {priceFilterCount > 0 && (
+                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange-500 px-1.5 text-[11px] font-bold text-white">
+                    {priceFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
 
-        {showFilters && (
-          <div className="mt-4 card p-5 animate-fade-in">
-            <div className="grid sm:grid-cols-2 gap-5">
-              <div>
-                <label className="label-field">Meal Category</label>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setCategory('all')}
-                    className={`badge transition-all ${category === 'all' ? 'bg-orange-500 text-cream-100' : 'bg-cream-200 text-ink-600 hover:bg-cream-100'}`}
-                  >
-                    All
-                  </button>
-                  {MEAL_CATEGORIES.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setCategory(cat)}
-                      className={`badge transition-all ${category === cat ? 'bg-orange-500 text-cream-100' : 'bg-cream-200 text-ink-600 hover:bg-cream-100'}`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+            {/* Price filter (expands smoothly) */}
+            <div id="price-filter-panel" className="lb-expand" data-open={showFilters}>
+              <div className="lb-expand-inner">
+                <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div className="sm:w-72">
+                      <label htmlFor="max-price" className="label-field">Maximum discounted price (₹)</label>
+                      <input
+                        id="max-price"
+                        type="number"
+                        min="0"
+                        step="0.50"
+                        placeholder="No limit"
+                        value={maxPrice}
+                        onChange={(e) => setMaxPrice(e.target.value)}
+                        className="input-field"
+                      />
+                    </div>
+                    {maxPrice && (
+                      <button onClick={() => setMaxPrice('')} className="btn-ghost lb-press !text-orange-600">
+                        <X size={15} /> Clear price limit
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-              <div>
-                <label className="label-field">Maximum Discounted Price (₹)</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.50"
-                  placeholder="No limit"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                  className="input-field"
-                />
-              </div>
             </div>
-            {(category !== 'all' || maxPrice) && (
-              <button
-                onClick={() => { setCategory('all'); setMaxPrice(''); }}
-                className="btn-ghost mt-3 text-orange-600"
-              >
-                Clear filters
-              </button>
+
+            {/* Category chips */}
+            <div
+              role="group"
+              aria-label="Filter by meal category"
+              className="lb-scroll-x -mx-4 mt-3 flex gap-2 px-4 pb-1 sm:mx-0 sm:px-0"
+            >
+              {['all', ...MEAL_CATEGORIES].map((cat) => {
+                const active = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setCategory(cat)}
+                    aria-pressed={active}
+                    className={`lb-press flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
+                      active
+                        ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                        : 'border-line bg-white text-forest/80 hover:border-orange-300 hover:bg-orange-50 hover:text-forest'
+                    }`}
+                  >
+                    {cat === 'all' ? 'All' : cat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Listings */}
+          <div className="max-w-6xl mx-auto px-4 sm:px-8 pb-20 pt-2">
+            {loading && (
+              <div role="status" aria-label="Loading food listings" className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="overflow-hidden rounded-2xl border border-line bg-white">
+                    <div className="aspect-video animate-pulse bg-subtle" />
+                    <div className="space-y-2.5 p-4">
+                      <div className="h-4 w-2/3 animate-pulse rounded bg-subtle" />
+                      <div className="h-3 w-1/2 animate-pulse rounded bg-subtle" />
+                      <div className="h-3 w-3/4 animate-pulse rounded bg-subtle" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {error && (
+              <div className="card p-6 text-center">
+                <p className="text-error-700 font-medium">Couldn't load listings.</p>
+                <p className="text-moss text-sm mt-1">{error}</p>
+              </div>
+            )}
+
+            {!loading && !error && filtered.length === 0 && (
+              <EmptyListings
+                nearbyActive={nearby.active}
+                radiusKm={nearby.radiusKm}
+                nextRadius={nextRadius}
+                hasAnyListings={listings.length > 0}
+                anythingAvailable={anythingAvailable}
+                hasSearchOrFilters={hasSearchOrFilters}
+                onExpand={() => nextRadius && nearby.setRadiusKm(nextRadius)}
+                onShowAll={nearby.showAll}
+                onClear={clearSearchAndFilters}
+                onOpenSafety={() => openPage('safety')}
+              />
+            )}
+
+            {!loading && !error && filtered.length > 0 && (
+              <>
+                <p className="mb-3 text-sm text-moss" aria-live="polite">
+                  <span className="font-semibold text-forest">{filtered.length}</span> food item{filtered.length !== 1 ? 's' : ''}
+                  {category !== 'all' ? ` in ${category}` : ''}
+                  {nearby.active ? ` within ${nearby.radiusKm} km` : ' available'}
+                </p>
+                <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                  {filtered.map((listing, i) => (
+                    <ListingCard
+                      key={listing.id}
+                      index={i}
+                      listing={listing}
+                      onClick={() => setSelectedListing(listing)}
+                    />
+                  ))}
+                </div>
+                <p className="mt-8 text-center text-xs text-moss">
+                  Wondering how listings are checked?{' '}
+                  <button onClick={() => openPage('safety')} className="font-semibold text-orange-600 underline-offset-2 hover:underline">
+                    Read Food Safety &amp; Trust
+                  </button>
+                </p>
+              </>
             )}
           </div>
-        )}
-      </div>
+        </>
+      )}
 
-      {/* Listings grid */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pb-20">
-        {loading && (
-          <div className="text-center py-20">
-            <div className="inline-block w-8 h-8 border-3 border-orange-200 border-t-orange-500 rounded-full animate-spin" />
-            <p className="text-ink-500 mt-3 text-sm">Loading meals…</p>
-          </div>
-        )}
-
-        {error && (
-          <div className="card p-6 text-center">
-            <p className="text-error-700 font-medium">Couldn't load listings.</p>
-            <p className="text-ink-500 text-sm mt-1">{error}</p>
-          </div>
-        )}
-
-        {!loading && !error && filtered.length === 0 && (
-          <EmptyListings
-            nearbyActive={nearby.active}
-            radiusKm={nearby.radiusKm}
-            nextRadius={nextRadius}
-            hasAnyListings={listings.length > 0}
-            hasSearchOrFilters={hasSearchOrFilters}
-            onExpand={() => nextRadius && nearby.setRadiusKm(nextRadius)}
-            onShowAll={nearby.showAll}
-            onClear={clearSearchAndFilters}
-          />
-        )}
-
-        {!loading && !error && filtered.length > 0 && (
-          <>
-            <p className="text-sm text-ink-500 mb-4">
-              {filtered.length} food item{filtered.length !== 1 ? 's' : ''}
-              {nearby.active ? ` within ${nearby.radiusKm} km` : ' available'}
-            </p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filtered.map((listing) => (
-                <ListingCard
-                  key={listing.id}
-                  listing={listing}
-                  onClick={() => setSelectedListing(listing)}
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-         
-           </>
-         )}
-    
       {/* Detail + Reservation modal */}
       <ListingDetailModal
         listing={selectedListing}
@@ -320,6 +350,10 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
           !allListings.listings.some((l) => l.id === selectedListing.id && isListingAvailable(l, nowMs))
         }
         onStale={refreshListings}
+        onOpenSafety={() => {
+          setSelectedListing(null);
+          openPage('safety');
+        }}
         onToggleFavourite={() => {
           if (!selectedListing) return;
           if (!user) {
@@ -375,13 +409,25 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
   );
 }
 
-const MENU_ITEMS: { tab: CustomerTab; label: string; icon: React.ReactNode }[] = [
-  { tab: 'favourites', label: 'Favourites', icon: <Heart size={16} /> },
-  { tab: 'help', label: 'Help & Support', icon: <HelpCircle size={16} /> },
-  { tab: 'about', label: 'About Luck Bite', icon: <Info size={16} /> },
-  { tab: 'safety', label: 'Food Safety & Trust', icon: <ShieldCheck size={16} /> },
-  { tab: 'terms', label: 'Terms & Privacy', icon: <FileText size={16} /> },
+const MENU_GROUPS: { label: string; items: { tab: CustomerTab; label: string; icon: React.ReactNode }[] }[] = [
+  {
+    label: 'Your space',
+    items: [{ tab: 'favourites', label: 'Favourites', icon: <Heart size={16} /> }],
+  },
+  {
+    label: 'Support',
+    items: [{ tab: 'help', label: 'Help & Support', icon: <HelpCircle size={16} /> }],
+  },
+  {
+    label: 'About',
+    items: [
+      { tab: 'about', label: 'About Luck Bite', icon: <Info size={16} /> },
+      { tab: 'safety', label: 'Food Safety & Trust', icon: <ShieldCheck size={16} /> },
+      { tab: 'terms', label: 'Terms & Privacy', icon: <FileText size={16} /> },
+    ],
+  },
 ];
+const MENU_ITEMS = MENU_GROUPS.flatMap((g) => g.items);
 
 // The menu button at the far right of the tab bar
 function MoreMenu({ active, onSelect }: { active: CustomerTab; onSelect: (t: CustomerTab) => void }) {
@@ -411,29 +457,44 @@ function MoreMenu({ active, onSelect }: { active: CustomerTab; onSelect: (t: Cus
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="More options"
+        aria-haspopup="menu"
         aria-expanded={open}
-        className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
-          isMenuPage || open ? 'bg-orange-100 text-orange-600' : 'text-ink-500 hover:bg-cream-200 hover:text-ink-900'
+        className={`lb-press flex h-11 w-11 items-center justify-center rounded-xl ${
+          isMenuPage || open ? 'bg-orange-50 text-orange-600' : 'text-moss hover:bg-subtle hover:text-forest'
         }`}
       >
         <Menu size={20} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 w-64 card p-1.5 z-40 shadow-card-hover">
-          {MENU_ITEMS.map((m) => (
-            <button
-              key={m.tab}
-              onClick={() => {
-                setOpen(false);
-                onSelect(m.tab);
-              }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm font-medium transition-colors ${
-                active === m.tab ? 'bg-orange-50 text-orange-700' : 'text-ink-800 hover:bg-cream-200'
-              }`}
-            >
-              <span className="text-ink-500">{m.icon}</span>
-              {m.label}
-            </button>
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-40 mt-1.5 w-72 max-w-[calc(100vw-1.5rem)] origin-top-right animate-menu-in rounded-2xl border border-line bg-white p-2 shadow-[0_12px_32px_rgba(21,43,30,0.14),0_2px_6px_rgba(21,43,30,0.06)]"
+        >
+          {MENU_GROUPS.map((group, gi) => (
+            <div key={group.label} className={gi > 0 ? 'mt-1.5 border-t border-line pt-1.5' : ''}>
+              <p className="px-3 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-moss">{group.label}</p>
+              {group.items.map((m) => {
+                const isActive = active === m.tab;
+                return (
+                  <button
+                    key={m.tab}
+                    role="menuitem"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => {
+                      setOpen(false);
+                      onSelect(m.tab);
+                    }}
+                    className={`lb-press relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold ${
+                      isActive ? 'bg-orange-50 text-orange-700' : 'text-forest-900 hover:bg-subtle'
+                    }`}
+                  >
+                    {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-orange-500" aria-hidden="true" />}
+                    <span className={isActive ? 'text-orange-600' : 'text-moss'}>{m.icon}</span>
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
           ))}
         </div>
       )}
@@ -504,7 +565,7 @@ function FavouritesPage({
           <div className="space-y-3">
             {favs.favourites.map((b) => (
               <div key={b.id} className="card p-4 flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-cream-200 flex items-center justify-center text-ink-600 flex-shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-subtle flex items-center justify-center text-moss flex-shrink-0">
                   <Store size={20} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -543,107 +604,117 @@ function TabButton({
       className={`flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-b-2 -mb-px px-1.5 py-2 text-center text-[11px] font-semibold leading-tight transition-colors sm:flex-none sm:flex-row sm:gap-2 sm:px-4 sm:py-3 sm:text-sm sm:leading-normal ${
         active
           ? 'border-orange-500 text-orange-600'
-          : 'border-transparent text-ink-500 hover:text-ink-900'
+          : 'border-transparent text-moss hover:text-forest'
       }`}
     >
       <span className="relative flex-shrink-0">
         {icon}
         {badge ? (
-          <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-cream-100 sm:hidden">
+          <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white sm:hidden">
             {badge}
           </span>
         ) : null}
       </span>
       <span>{children}</span>
       {badge ? (
-        <span className="hidden sm:inline-flex badge bg-orange-500 px-1.5 py-0.5 text-[10px] text-cream-100">{badge}</span>
+        <span className="hidden sm:inline-flex badge bg-orange-500 px-1.5 py-0.5 text-[10px] text-white">{badge}</span>
       ) : null}
     </button>
   );
 }
 
-function ListingCard({ listing, onClick }: { listing: Listing; onClick: () => void }) {
+function ListingCard({ listing, onClick, index = 0 }: { listing: Listing; onClick: () => void; index?: number }) {
   const discount = listing.original_price > 0
     ? Math.round((1 - listing.discounted_price / listing.original_price) * 100)
     : 0;
   const soldOut = listing.quantity_available <= 0;
   const hasOriginalPrice = listing.original_price > listing.discounted_price;
   const timeLeft = formatTimeLeft(listing.minutes_left);
+  const businessName = listing.business?.name ?? 'Business';
 
   return (
     <button
       onClick={onClick}
-      className={`card flex h-full flex-col p-4 sm:p-5 text-left hover:shadow-card-hover hover:border-orange-200 transition-all group ${
+      aria-label={`${listing.meal_name} from ${businessName}, ₹${listing.discounted_price.toFixed(2)}. View details`}
+      style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+      className={`group flex h-full animate-card-in flex-col overflow-hidden rounded-2xl border border-line bg-white text-left shadow-[0_1px_2px_rgba(21,43,30,0.05),0_2px_10px_rgba(21,43,30,0.05)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_12px_28px_rgba(21,43,30,0.12)] active:translate-y-0 ${
         soldOut ? 'opacity-75' : ''
       }`}
     >
-      {listing.photo_url && (
-        <img
+      {/* 16:9 photo (or placeholder) */}
+      <div className="relative aspect-video w-full overflow-hidden bg-subtle">
+        <FoodImage
           src={listing.photo_url}
           alt={listing.meal_name}
-          loading="lazy"
-          className="w-full h-40 object-cover rounded-xl mb-4"
+          category={listing.category}
+          className="transition-transform duration-500 ease-out group-hover:scale-105"
         />
-      )}
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <Badge variant="orange">{listing.category}</Badge>
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-forest shadow-sm">
+          {listing.category}
+        </span>
         {soldOut ? (
-          <Badge variant="error">Sold out</Badge>
+          <span className="absolute right-3 top-3 rounded-full bg-error-700 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            Sold out
+          </span>
         ) : discount > 0 ? (
-          <Badge variant="orange">-{discount}%</Badge>
+          <span className="absolute right-3 top-3 rounded-full bg-orange-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            {discount}% off
+          </span>
         ) : null}
       </div>
 
-      <h3 className="font-bold text-lg leading-snug text-ink-900 mb-1 break-words group-hover:text-orange-600 transition-colors">
-        {listing.meal_name}
-      </h3>
-      <p className="text-sm text-ink-600 leading-relaxed mb-3 line-clamp-2">
-        {listing.description}
-      </p>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="line-clamp-2 min-h-[2.75rem] break-words text-[17px] font-bold leading-snug text-forest-900 transition-colors group-hover:text-orange-600">
+          {listing.meal_name}
+        </h3>
+        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-medium text-forest/80">
+          <Store size={14} className="flex-shrink-0 text-moss" />
+          <span className="truncate">{businessName}</span>
+        </p>
 
-      <div className="space-y-1.5 text-sm text-ink-500 mb-4">
-        <div className="flex items-center gap-2 min-w-0">
-          <Store size={15} className="text-ink-400 flex-shrink-0" />
-          <span className="truncate font-medium text-ink-700">{listing.business?.name ?? 'Business'}</span>
-        </div>
-        <div className="flex items-center gap-2 min-w-0">
-          <MapPin size={15} className="text-ink-400 flex-shrink-0" />
-          <span className="truncate">{listing.business?.location ?? '—'}</span>
-        </div>
-        {listing.distance_km != null && (
-          <div className="flex items-center gap-2">
-            <Navigation size={15} className="text-orange-500 flex-shrink-0" />
-            <span className="font-semibold text-orange-600">{formatDistance(listing.distance_km)} away</span>
-          </div>
-        )}
-        <div className="flex items-start gap-2">
-          <Clock size={15} className="text-ink-400 flex-shrink-0 mt-0.5" />
-          <span>
-            {availabilityText(listing)}
-            {timeLeft ? ` · ${timeLeft}` : ''}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-auto flex items-end justify-between gap-3 pt-3 border-t border-ink-900/5">
-        <div>
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-2xl font-bold text-orange-500">
-              ₹{listing.discounted_price.toFixed(2)}
+        <div className="mt-3 space-y-1.5 text-[13px] text-moss">
+          <div className="flex min-w-0 items-center gap-2">
+            <Clock size={14} className="flex-shrink-0" />
+            <span className="truncate">
+              {availabilityText(listing)}
+              {timeLeft ? ` · ${timeLeft}` : ''}
             </span>
-            {hasOriginalPrice && (
-              <span className="text-sm text-ink-400 line-through">
-                ₹{listing.original_price.toFixed(2)}
-              </span>
+          </div>
+          <div className="flex min-w-0 items-center gap-2">
+            {listing.distance_km != null ? (
+              <>
+                <Navigation size={14} className="flex-shrink-0 text-orange-500" />
+                <span className="font-semibold text-orange-600">{formatDistance(listing.distance_km)} away</span>
+                <span className="truncate">· {listing.business?.location ?? ''}</span>
+              </>
+            ) : (
+              <>
+                <MapPin size={14} className="flex-shrink-0" />
+                <span className="truncate">{listing.business?.location ?? '—'}</span>
+              </>
             )}
           </div>
-          <p className="text-xs text-ink-500 mt-0.5">
-            {soldOut ? 'Unavailable' : `${listing.quantity_available} item${listing.quantity_available !== 1 ? 's' : ''} left`}
-          </p>
         </div>
-        <span className="text-orange-600 font-semibold text-sm whitespace-nowrap group-hover:translate-x-1 transition-transform">
-          View →
-        </span>
+
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3.5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-display text-2xl font-bold leading-none text-forest-900">
+                ₹{listing.discounted_price.toFixed(2)}
+              </span>
+              {hasOriginalPrice && (
+                <span className="text-sm text-moss line-through">₹{listing.original_price.toFixed(2)}</span>
+              )}
+            </div>
+          </div>
+          <span
+            className={`inline-flex flex-shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-bold ${
+              soldOut ? 'bg-subtle text-moss' : 'bg-green-50 text-forest'
+            }`}
+          >
+            {soldOut ? 'Unavailable' : `${listing.quantity_available} left`}
+          </span>
+        </div>
       </div>
     </button>
   );
@@ -655,58 +726,86 @@ function EmptyListings({
   radiusKm,
   nextRadius,
   hasAnyListings,
+  anythingAvailable,
   hasSearchOrFilters,
   onExpand,
   onShowAll,
   onClear,
+  onOpenSafety,
 }: {
   nearbyActive: boolean;
   radiusKm: number;
   nextRadius: number | undefined;
   hasAnyListings: boolean;
+  anythingAvailable: boolean;
   hasSearchOrFilters: boolean;
   onExpand: () => void;
   onShowAll: () => void;
   onClear: () => void;
+  onOpenSafety: () => void;
 }) {
   // Items exist, but the search or filters hide all of them
   const hiddenByFilters = hasAnyListings && hasSearchOrFilters;
+  // Items exist somewhere, but not within the chosen radius
+  const noneNearby = !hiddenByFilters && nearbyActive && anythingAvailable;
 
   let title: string;
   let text: string;
   if (hiddenByFilters) {
     title = 'No food items match your search';
     text = 'Try a different search, or clear your filters to see everything available.';
-  } else if (nearbyActive) {
-    title = 'No food listings nearby yet';
-    text = 'Try expanding your search radius or view all available listings.';
+  } else if (noneNearby) {
+    title = 'No food listings nearby right now';
+    text = `Nothing is available within ${radiusKm} km at the moment. Try a wider radius, or view everything that's available.`;
   } else {
-    title = 'No food listings available yet';
-    text = 'New items are added by local businesses throughout the day. Please check back soon.';
+    title = 'No food is available right now';
+    text = 'There are currently no available items. Businesses add surplus food throughout the day, so please check back soon.';
   }
 
   return (
-    <div className="card mx-auto max-w-xl px-6 py-10 text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-orange-100 text-orange-600">
-        <Utensils size={26} />
-      </div>
-      <h2 className="text-lg font-bold text-ink-900">{title}</h2>
-      <p className="mx-auto mt-1.5 max-w-sm text-sm text-ink-600">{text}</p>
+    <div className="mx-auto max-w-2xl rounded-3xl border border-line bg-white px-5 py-9 text-center shadow-[0_1px_2px_rgba(21,43,30,0.04),0_4px_16px_rgba(21,43,30,0.05)] sm:px-10 sm:py-12">
+      <svg viewBox="0 0 120 96" className="mx-auto mb-4 h-24 w-auto" role="img" aria-hidden="true">
+        <ellipse cx="60" cy="86" rx="40" ry="5" fill="#F0EFE8" />
+        <circle cx="60" cy="48" r="34" fill="#F0EFE8" />
+        <circle cx="60" cy="48" r="27" fill="#FFFFFF" stroke="#D6D4CB" strokeWidth="2" />
+        <circle cx="60" cy="48" r="17" fill="none" stroke="#E4E2DA" strokeWidth="2" />
+        <path d="M22 26v18a4 4 0 0 0 4 4v22" stroke="#1F3D2B" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <path d="M18 26v12M26 26v12" stroke="#1F3D2B" strokeWidth="3" strokeLinecap="round" />
+        <path d="M98 26c-5 4-6 12-6 20h6v24" stroke="#1F3D2B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <circle cx="92" cy="16" r="4" fill="#F97316" />
+      </svg>
+      <h2 className="font-display text-xl font-bold text-forest-900">{title}</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-moss">{text}</p>
 
-      <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+      <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
         {hiddenByFilters ? (
-          <button onClick={onClear} className="btn-primary">Clear search &amp; filters</button>
-        ) : nearbyActive ? (
+          <button onClick={onClear} className="btn-primary lb-press">Clear search &amp; filters</button>
+        ) : noneNearby ? (
           <>
             {nextRadius ? (
-              <button onClick={onExpand} className="btn-primary">Expand to {nextRadius} km</button>
+              <button onClick={onExpand} className="btn-primary lb-press">Expand to {nextRadius} km</button>
             ) : (
-              <p className="self-center text-xs text-ink-500">You're already searching {radiusKm} km around you.</p>
+              <p className="text-xs text-moss">You're already searching {radiusKm} km around you.</p>
             )}
-            <button onClick={onShowAll} className="btn-secondary">Show all listings</button>
+            <button onClick={onShowAll} className="btn-secondary lb-press">Show all listings</button>
           </>
+        ) : nearbyActive ? (
+          <button onClick={onShowAll} className="btn-secondary lb-press">Show all listings</button>
         ) : null}
       </div>
+
+      {!hiddenByFilters && (
+        <div className="mt-8 border-t border-line pt-6">
+          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-moss">How Luck Bite works</p>
+          <HowItWorks />
+          <button
+            onClick={onOpenSafety}
+            className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
+          >
+            Food Safety &amp; Trust <ArrowRight size={12} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -720,6 +819,7 @@ function ListingDetailModal({
   onToggleFavourite,
   unavailable = false,
   onStale,
+  onOpenSafety,
 }: {
   listing: Listing | null;
   onClose: () => void;
@@ -730,6 +830,7 @@ function ListingDetailModal({
   // True when the list no longer contains this item (sold out, archived or expired)
   unavailable?: boolean;
   onStale?: () => void;
+  onOpenSafety?: () => void;
 }) {
   const { user } = useAuth();
   const [profilePhone, setProfilePhone] = useState('');
@@ -819,122 +920,184 @@ function ListingDetailModal({
     ? Math.round((1 - listing.discounted_price / listing.original_price) * 100)
     : 0;
   const soldOut = listing.quantity_available <= 0;
+  const hasOriginalPrice = listing.original_price > listing.discounted_price;
   const total = (listing.discounted_price * quantity).toFixed(2);
+  const timeLeft = formatTimeLeft(listing.minutes_left);
 
   return (
     <Modal open={!!listing} onClose={handleClose} size="md">
       {step === 'detail' && (
         <div>
-                    {listing.photo_url && (
-            <img
+          {/* Actual photo (or placeholder) */}
+          <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-2xl bg-subtle">
+            <FoodImage
               src={listing.photo_url}
               alt={listing.meal_name}
-              className="w-full h-52 object-cover rounded-xl mb-4"
+              category={listing.category}
+              large
             />
-          )}
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <div className="flex gap-2 flex-wrap">
-              <Badge variant="orange">{listing.category}</Badge>
-              {discount > 0 && <Badge variant="orange">-{discount}% off</Badge>}
-              <Badge variant="neutral">{listing.quantity_available} available</Badge>
-            </div>
+            {soldOut ? (
+              <span className="absolute right-3 top-3 rounded-full bg-error-700 px-3 py-1 text-xs font-bold text-white shadow-sm">Sold out</span>
+            ) : discount > 0 ? (
+              <span className="absolute right-3 top-3 rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white shadow-sm">{discount}% off</span>
+            ) : null}
           </div>
 
-          <h2 className="text-2xl font-bold text-ink-900 mb-2">{listing.meal_name}</h2>
-          <p className="text-ink-700 font-medium text-sm mb-3">
-            by {listing.business?.name ?? 'Business'}
-          </p>
-          <button
-            onClick={onToggleFavourite}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-600 hover:underline mb-4"
-          >
-            <Heart size={15} className={isFavourite ? 'fill-orange-500 text-orange-500' : ''} />
-            {isFavourite ? 'Saved to favourites' : 'Save this business'}
-          </button>
-
-          <p className="text-ink-600 leading-relaxed mb-5">{listing.description}</p>
-
-          <div className="grid grid-cols-2 gap-3 mb-5">
-            <InfoRow icon={<MapPin size={16} />} label="Location" value={listing.business?.location ?? '—'} />
-                        <InfoRow icon={<Clock size={16} />} label="Pickup" value={availabilityText(listing)} />
-            <InfoRow icon={<Store size={16} />} label="Business type" value={listing.business?.business_type ?? '—'} />
-            <InfoRow icon={<Package size={16} />} label="Available" value={`${listing.quantity_available} item${listing.quantity_available !== 1 ? 's' : ''}`} />
+          <div className="mb-2 flex flex-wrap gap-2">
+            <Badge variant="orange">{listing.category}</Badge>
+            <Badge variant="neutral">{listing.quantity_available} available</Badge>
           </div>
-          {listing.business?.latitude != null && listing.business?.longitude != null && (
-            <a
-              href={mapUrl(listing.business.latitude!, listing.business.longitude!)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-600 hover:underline mb-5 -mt-2"
+
+          <h2 className="font-display text-2xl font-bold leading-tight text-forest-900">{listing.meal_name}</h2>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-forest/80">
+              <Store size={15} className="text-moss" /> {listing.business?.name ?? 'Business'}
+            </p>
+            <button
+              onClick={onToggleFavourite}
+              className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-orange-600 hover:underline"
             >
-              <Navigation size={15} /> View on map
-            </a>
-          )}
+              <Heart size={15} className={isFavourite ? 'fill-orange-500 text-orange-500' : ''} />
+              {isFavourite ? 'Saved to favourites' : 'Save this business'}
+            </button>
+          </div>
 
-          {listing.allergen_info && (
-            <div className="rounded-xl bg-warning-100/60 border border-warning-500/20 p-4 mb-5">
-              <p className="text-sm font-semibold text-warning-700 mb-1">Allergen & Storage Info</p>
-              <p className="text-sm text-ink-600 leading-relaxed">{listing.allergen_info}</p>
-            </div>
-          )}
-
-          <div className="flex items-center justify-between pt-4 border-t border-ink-900/5 mb-5">
+          {/* Price */}
+          <div className="mt-4 flex items-end justify-between gap-3 rounded-2xl bg-subtle px-4 py-3.5">
             <div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-orange-500">
+              <div className="flex flex-wrap items-baseline gap-x-2.5">
+                <span className="font-display text-3xl font-bold leading-none text-forest-900">
                   ₹{listing.discounted_price.toFixed(2)}
                 </span>
-                <span className="text-base text-ink-400 line-through">
-                  ₹{listing.original_price.toFixed(2)}
-                </span>
+                {hasOriginalPrice && (
+                  <span className="text-base text-moss line-through">₹{listing.original_price.toFixed(2)}</span>
+                )}
               </div>
-              <p className="text-xs text-ink-500 mt-0.5">per item</p>
+              <p className="mt-1 text-xs text-moss">per item</p>
             </div>
+            {hasOriginalPrice && discount > 0 && (
+              <p className="text-right text-xs font-semibold text-green-600">
+                You save ₹{(listing.original_price - listing.discounted_price).toFixed(2)} per item
+              </p>
+            )}
           </div>
 
-          <button
-            onClick={() => {
-              if (!user) {
-                onRequireLogin();
-                return;
+          {/* Key facts */}
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <InfoRow
+              icon={<Clock size={16} />}
+              label="Collection window"
+              value={`${availabilityText(listing)}${timeLeft ? ` · ${timeLeft}` : ''}`}
+            />
+            <InfoRow
+              icon={<Package size={16} />}
+              label="Quantity available"
+              value={`${listing.quantity_available} item${listing.quantity_available !== 1 ? 's' : ''}`}
+            />
+            <InfoRow
+              icon={<MapPin size={16} />}
+              label="Location"
+              value={listing.business?.location ?? '—'}
+              extra={
+                listing.business?.latitude != null && listing.business?.longitude != null ? (
+                  <a
+                    href={mapUrl(listing.business.latitude, listing.business.longitude)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
+                  >
+                    <Navigation size={12} /> View on map
+                  </a>
+                ) : null
               }
-              setName((n) => n || ((user.user_metadata?.full_name as string | undefined) ?? ''));
-              setPhone((p) => p || profilePhone);
-              setStep('form');
-              setSubmitError(null);
-            }}
-            disabled={soldOut || unavailable}
-            className="btn-primary w-full"
-          >
-            <ShoppingBag size={20} />
-            {soldOut ? 'Sold Out' : unavailable ? 'No longer available' : user ? 'Reserve This Item' : 'Sign in to reserve'}
-          </button>
-          {unavailable && !soldOut && (
-            <p className="mt-3 rounded-xl bg-warning-100/60 border border-warning-500/20 px-3.5 py-2.5 text-center text-sm text-warning-700">
-              This item is no longer available. It may have sold out or its pickup time has passed.
-            </p>
+            />
+            <InfoRow icon={<Store size={16} />} label="Business type" value={listing.business?.business_type ?? '—'} />
+          </div>
+
+          {listing.description && (
+            <div className="mt-5">
+              <h3 className="mb-1 font-sans text-xs font-bold uppercase tracking-wide text-moss">About this item</h3>
+              <p className="text-sm leading-relaxed text-forest-900/85">{listing.description}</p>
+            </div>
           )}
-          <p className="text-center text-xs text-ink-400 mt-3">
-            Demo only — no real payment or phone verification will occur.
-          </p>
+
+          {/* Allergen and storage information: shown before the customer reserves */}
+          <div className="mt-5 rounded-2xl border border-warning-500/25 bg-warning-100/60 p-4">
+            <p className="flex items-center gap-2 text-sm font-bold text-warning-700">
+              <AlertTriangle size={16} /> Allergen &amp; storage info
+            </p>
+            {listing.allergen_info ? (
+              <p className="mt-1.5 text-sm leading-relaxed text-forest-900/85">{listing.allergen_info}</p>
+            ) : (
+              <p className="mt-1.5 text-sm leading-relaxed text-forest-900/75">
+                The business hasn't provided allergen or storage information for this item. If you have an allergy,
+                please ask the business directly before eating.
+              </p>
+            )}
+            {onOpenSafety && (
+              <button
+                onClick={onOpenSafety}
+                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-orange-700 hover:underline"
+              >
+                Food Safety &amp; Trust <ArrowRight size={12} />
+              </button>
+            )}
+          </div>
+
+          {/* Reservation action stays within reach on small screens */}
+          <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 border-t border-line bg-white/95 px-6 pb-4 pt-4 backdrop-blur">
+            <button
+              onClick={() => {
+                if (!user) {
+                  onRequireLogin();
+                  return;
+                }
+                setName((n) => n || ((user.user_metadata?.full_name as string | undefined) ?? ''));
+                setPhone((p) => p || profilePhone);
+                setStep('form');
+                setSubmitError(null);
+              }}
+              disabled={soldOut || unavailable}
+              className="btn-primary lb-press w-full"
+            >
+              <ShoppingBag size={20} />
+              {soldOut ? 'Sold Out' : unavailable ? 'No longer available' : user ? 'Reserve This Item' : 'Sign in to reserve'}
+            </button>
+            {unavailable && !soldOut && (
+              <p className="mt-3 rounded-xl border border-warning-500/20 bg-warning-100/60 px-3.5 py-2.5 text-center text-sm text-warning-700">
+                This item is no longer available. It may have sold out or its pickup time has passed.
+              </p>
+            )}
+            <p className="mt-2.5 text-center text-xs text-moss">
+              Demo only — no real payment or phone verification will occur.
+            </p>
+          </div>
         </div>
       )}
 
       {step === 'form' && (
         <div>
-          <button onClick={() => setStep('detail')} className="btn-ghost -ml-2 mb-4">
+          <button onClick={() => setStep('detail')} className="btn-ghost lb-press -ml-2 mb-4">
             <ArrowLeft size={16} /> Back to details
           </button>
 
-          <h2 className="text-xl font-bold text-ink-900 mb-1">Reserve your item</h2>
-          <p className="text-sm text-ink-600 mb-5">
-            {listing.meal_name} — ₹{listing.discounted_price.toFixed(2)} per item
-          </p>
+          <div className="mb-5 flex items-center gap-3">
+            <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-subtle">
+              <FoodImage src={listing.photo_url} alt={listing.meal_name} category={listing.category} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-display text-xl font-bold leading-tight text-forest-900">Reserve your item</h2>
+              <p className="mt-0.5 truncate text-sm text-moss">
+                {listing.meal_name} — ₹{listing.discounted_price.toFixed(2)} per item
+              </p>
+            </div>
+          </div>
 
           <div className="space-y-4">
             <div>
-              <label className="label-field">Your Name</label>
+              <label htmlFor="reserve-name" className="label-field">Your Name</label>
               <input
+                id="reserve-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -945,7 +1108,7 @@ function ListingDetailModal({
             <div>
               <label className="label-field">Phone Number</label>
               <PhoneInput value={phone} onChange={setPhone} />
-              <p className="text-xs text-ink-400 mt-1">
+              <p className="mt-1 text-xs text-moss">
                 10 digits, numbers only. The business may call you about your pickup. No SMS is sent in this demo.
               </p>
             </div>
@@ -954,14 +1117,16 @@ function ListingDetailModal({
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-10 h-10 rounded-xl border border-ink-900/25 bg-cream-50 font-bold text-ink-700 hover:bg-cream-200 transition-colors"
+                  aria-label="Decrease quantity"
+                  className="lb-press h-10 w-10 rounded-xl border border-[#D6D4CB] bg-white font-bold text-forest hover:bg-subtle"
                 >
                   −
                 </button>
-                <span className="text-xl font-bold text-ink-900 w-8 text-center">{quantity}</span>
+                <span className="w-8 text-center text-xl font-bold text-forest-900" aria-live="polite">{quantity}</span>
                 <button
                   onClick={() => setQuantity((q) => Math.min(listing.quantity_available, q + 1))}
-                  className="w-10 h-10 rounded-xl border border-ink-900/25 bg-cream-50 font-bold text-ink-700 hover:bg-cream-200 transition-colors"
+                  aria-label="Increase quantity"
+                  className="lb-press h-10 w-10 rounded-xl border border-[#D6D4CB] bg-white font-bold text-forest hover:bg-subtle"
                 >
                   +
                 </button>
@@ -970,26 +1135,26 @@ function ListingDetailModal({
           </div>
 
           {submitError && (
-            <div className="mt-4 rounded-xl bg-error-100 border border-error-500/20 p-3">
+            <div role="alert" className="mt-4 rounded-xl border border-error-500/20 bg-error-100 p-3">
               <p className="text-sm text-error-700">{submitError}</p>
             </div>
           )}
 
-          <div className="mt-6 rounded-xl bg-cream-200/60 p-4">
-            <div className="flex items-center justify-between text-sm mb-1">
-              <span className="text-ink-600">{quantity} × ₹{listing.discounted_price.toFixed(2)}</span>
-              <span className="font-semibold text-ink-900">₹{total}</span>
+          <div className="mt-6 rounded-2xl bg-subtle p-4">
+            <div className="mb-1 flex items-center justify-between text-sm">
+              <span className="text-forest/80">{quantity} × ₹{listing.discounted_price.toFixed(2)}</span>
+              <span className="font-bold text-forest-900">₹{total}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-ink-400">Original: {quantity} × ₹{listing.original_price.toFixed(2)}</span>
-              <span className="text-green-600 font-medium">You save ₹{((listing.original_price - listing.discounted_price) * quantity).toFixed(2)}</span>
+              <span className="text-moss">Original: {quantity} × ₹{listing.original_price.toFixed(2)}</span>
+              <span className="font-semibold text-green-600">You save ₹{((listing.original_price - listing.discounted_price) * quantity).toFixed(2)}</span>
             </div>
           </div>
 
           <button
             onClick={handleReserve}
             disabled={submitting}
-            className="btn-primary w-full mt-5"
+            className="btn-primary lb-press mt-5 w-full"
           >
             {submitting ? 'Reserving…' : 'Confirm Reservation'}
           </button>
@@ -998,51 +1163,54 @@ function ListingDetailModal({
 
       {step === 'confirm' && reservation && (
         <div className="text-center">
-          <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4 animate-scale-in">
-            <CheckCircle2 size={36} className="text-green-600" />
+          <div className="relative mx-auto mb-4 h-16 w-16">
+            <span className="absolute inset-0 animate-scale-in rounded-full bg-green-100" />
+            <span className="absolute inset-0 flex animate-scale-in items-center justify-center" style={{ animationDelay: '120ms' }}>
+              <CheckCircle2 size={36} className="text-green-600" />
+            </span>
           </div>
-          <h2 className="text-2xl font-bold text-ink-900 mb-1">Reservation Confirmed!</h2>
-          <p className="text-sm text-ink-600 mb-6">
+          <h2 className="font-display text-2xl font-bold text-forest-900 mb-1">Reservation Confirmed!</h2>
+          <p className="mb-6 text-sm text-moss">
             Your item has been reserved. Show your pickup code at collection.
           </p>
 
           {reservation.holdUntil && (
             <div className="mb-5 text-left">
               <HoldTimer holdUntil={reservation.holdUntil} />
-              <p className="mt-2 text-xs text-ink-500">
+              <p className="mt-2 text-xs text-moss">
                 Please collect within 1 hour. If it is not collected in time, the reservation is cancelled
                 automatically and the item goes back on offer.
               </p>
             </div>
           )}
 
-          <div className="rounded-2xl bg-cream-200/60 border border-orange-200 p-5 mb-5">
-            <p className="text-xs font-semibold text-ink-500 uppercase tracking-wide mb-1">Pickup Code</p>
-            <p className="text-3xl font-bold text-orange-600 font-display tracking-wider mb-3">{reservation.code}</p>
+          <div className="mb-5 rounded-2xl border border-dashed border-orange-300 bg-orange-50/60 p-5">
+            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-moss">Pickup Code</p>
+            <p className="mb-3 font-display text-3xl font-bold tracking-[0.18em] text-forest-900">{reservation.code}</p>
             <div className="mb-4">
               <PickupQr code={reservation.code} size={150} />
-              <p className="text-xs text-ink-500 mt-2">Show this QR code (or the code above) when you collect.</p>
+              <p className="mt-2 text-xs text-moss">Show this QR code (or the code above) when you collect.</p>
             </div>
 
-            <div className="text-left space-y-2 text-sm border-t border-ink-900/10 pt-4">
+            <div className="space-y-2 border-t border-orange-200 pt-4 text-left text-sm">
               <ConfirmRow label="Reference" value={reservation.id.slice(0, 8).toUpperCase()} />
               <ConfirmRow label="Meal" value={listing.meal_name} />
               <ConfirmRow label="Business" value={listing.business?.name ?? '—'} />
               <ConfirmRow label="Quantity" value={`${quantity} item${quantity !== 1 ? 's' : ''}`} />
               <ConfirmRow label="Total" value={`₹${total}`} />
-                            <ConfirmRow label="Pickup" value={availabilityText(listing)} />
+              <ConfirmRow label="Pickup" value={availabilityText(listing)} />
               <ConfirmRow label="Location" value={listing.business?.location ?? '—'} />
             </div>
           </div>
 
-          <div className="rounded-xl bg-warning-100/60 border border-warning-500/20 p-3 mb-5">
-            <p className="text-xs text-warning-700 leading-relaxed">
+          <div className="mb-5 rounded-xl border border-warning-500/20 bg-warning-100/60 p-3">
+            <p className="text-xs leading-relaxed text-warning-700">
               This is a demonstration reservation. No payment has been processed and no SMS
               verification has been sent. The pickup code is for demo purposes only.
             </p>
           </div>
 
-          <button onClick={handleClose} className="btn-primary w-full">
+          <button onClick={handleClose} className="btn-primary lb-press w-full">
             Done — Back to Discover Food
           </button>
         </div>
@@ -1051,14 +1219,25 @@ function ListingDetailModal({
   );
 }
 
-function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function InfoRow({
+  icon,
+  label,
+  value,
+  extra,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  extra?: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <div className="flex items-center gap-1.5 text-ink-400">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-line px-3.5 py-2.5">
+      <div className="flex items-center gap-1.5 text-moss">
         {icon}
-        <span className="text-xs font-semibold uppercase tracking-wide">{label}</span>
+        <span className="text-[11px] font-bold uppercase tracking-wide">{label}</span>
       </div>
-      <span className="text-sm text-ink-700">{value}</span>
+      <span className="break-words text-sm font-medium text-forest-900">{value}</span>
+      {extra}
     </div>
   );
 }
@@ -1066,8 +1245,8 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
 function ConfirmRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <span className="text-ink-500">{label}</span>
-      <span className="font-semibold text-ink-900 text-right">{value}</span>
+      <span className="text-moss">{label}</span>
+      <span className="text-right font-semibold text-forest-900">{value}</span>
     </div>
   );
 }
