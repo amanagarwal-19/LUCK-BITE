@@ -76,3 +76,101 @@
   pointer-events: none;
   z-index: 0;
 }
+
+
+/* ═══════════════════════════════════════════════════════
+   CUSTOMER MARKETPLACE THEME
+   Everything here is scoped to .customer-theme, which only wraps the
+   customer portal. The landing page and business/admin portals are untouched.
+   ═══════════════════════════════════════════════════════ */
+.customer-theme {
+  background-color: #F7F5EF;
+  color: #1F3D2B;
+}
+.customer-theme :is(a, button, select, summary, input, textarea):focus-visible {
+  --tw-ring-offset-color: #F7F5EF;
+}
+.customer-theme .card {
+  background-color: #FFFFFF;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: #E4E2DA;
+  box-shadow: 0 1px 2px rgba(21, 43, 30, 0.04), 0 2px 10px rgba(21, 43, 30, 0.04);
+}
+.customer-theme .input-field {
+  background-color: #FFFFFF;
+  border-color: #D6D4CB;
+  color: #152B1E;
+}
+.customer-theme .input-field::placeholder { color: #8A978F; }
+.customer-theme .input-field:focus { border-color: #F97316; }
+.customer-theme .label-field { color: #1F3D2B; }
+.customer-theme .btn-primary {
+  background-color: #1F3D2B;
+  border-color: #152B1E;
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(21, 43, 30, 0.2);
+}
+.customer-theme .btn-primary:hover:not(:disabled) {
+  background-color: #152B1E;
+  box-shadow: 0 4px 12px rgba(21, 43, 30, 0.22);
+}
+.customer-theme .btn-secondary {
+  background-color: #FFFFFF;
+  border-color: #D6D4CB;
+  color: #1F3D2B;
+  box-shadow: none;
+}
+.customer-theme .btn-secondary:hover:not(:disabled) {
+  background-color: #F0EFE8;
+  border-color: #F97316;
+}
+.customer-theme .btn-ghost { color: #1F3D2B; }
+.customer-theme .btn-ghost:hover { background-color: #F0EFE8; }
+.customer-theme [data-modal-panel] { background-color: #FFFFFF; }
+.customer-theme [data-modal-header] {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: #E4E2DA;
+}
+
+/* Smooth expand / collapse (used by the filter panel). Hidden content cannot be tabbed into. */
+.customer-theme .lb-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.28s;
+}
+.customer-theme .lb-expand[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.customer-theme .lb-expand-inner { min-height: 0; overflow: hidden; }
+/* Lets focus rings on the controls inside show without being clipped */
+.customer-theme .lb-expand-inner > * { margin: 4px; }
+
+/* Horizontal scroller without a visible scrollbar (category chips) */
+.customer-theme .lb-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.customer-theme .lb-scroll-x::-webkit-scrollbar { display: none; }
+.customer-theme .lb-scroll-x > * { scroll-snap-align: start; }
+
+/* Button pressed state for the custom controls on this portal */
+.customer-theme .lb-press { transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.customer-theme .lb-press:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-theme *,
+  .customer-theme *::before,
+  .customer-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

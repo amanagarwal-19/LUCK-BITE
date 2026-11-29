@@ -48,6 +48,11 @@ export default {
           500: '#617d6a',
           400: '#859c8b',
         },
+        // Customer marketplace supporting colours (new names only, nothing existing is changed)
+        page: '#F7F5EF',
+        subtle: '#F0EFE8',
+        moss: '#64756B',
+        line: '#E4E2DA',
         gold: {
           DEFAULT: '#f5c66b',
           500: '#f5c66b',
@@ -84,11 +89,26 @@ export default {
         'float-slow': 'floatSlow 8s ease-in-out infinite',
         'float-delayed': 'floatDelayed 10s ease-in-out infinite',
         'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+        'card-in': 'cardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards',
+        'scale-in': 'scaleIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards',
+        'menu-in': 'menuIn 0.16s ease-out',
       },
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
+        },
+        cardIn: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        scaleIn: {
+          '0%': { opacity: '0', transform: 'scale(0.6)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        menuIn: {
+          '0%': { opacity: '0', transform: 'translateY(-4px) scale(0.98)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
         slideUp: {
           '0%': { opacity: '0', transform: 'translateY(24px)' },
