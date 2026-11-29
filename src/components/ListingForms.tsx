@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, Pencil, Trash2, Eye, EyeOff, Package, Clock, Tag, AlertTriangle, ImagePlus, X, Archive, ArchiveRestore, RefreshCw } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { MEAL_CATEGORIES } from '@/types';
-import type { Listing } from '@/types';
+import type { Listing, FoodType } from '@/types';
+import { FoodTypeMark } from '@/components/FoodTypeBadge';
 import { Badge } from '@/components/Badge';
 import Modal from '@/components/Modal';
 import { availabilityText } from '@/lib/utils';
@@ -35,6 +36,7 @@ export function ListingFormModal({
         available_hour: '',
     available_minute: '',
     allergen_info: '',
+    food_type: '' as FoodType | '',
   });
     const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -55,6 +57,8 @@ export function ListingFormModal({
                available_hour: editing.available_until ? editing.available_until.split(':')[0] : '',
         available_minute: editing.available_until ? editing.available_until.split(':')[1] : '',
         allergen_info: editing.allergen_info,
+        // Older listings may have no food type yet
+        food_type: (editing.food_type ?? '') as FoodType | '',
       });
             setExistingPhotoUrl(editing.photo_url);
     } else {
@@ -68,6 +72,7 @@ export function ListingFormModal({
                available_hour: '',
         available_minute: '',
         allergen_info: '',
+        food_type: '',
       });
             setExistingPhotoUrl(null);
     }
@@ -104,6 +109,11 @@ export function ListingFormModal({
   const handleSave = async () => {
     if (!form.meal_name.trim() || !form.description.trim()) {
       setError('Please fill in meal name and description.');
+      return;
+    }
+    // New listings must say whether the food is vegetarian. Older unclassified listings can still be edited.
+    if (!editing && !form.food_type) {
+      setError('Please choose whether this item is vegetarian or non-vegetarian.');
       return;
     }
     if (!form.available_hour || !form.available_minute) {
@@ -162,6 +172,8 @@ export function ListingFormModal({
             available_until: `${form.available_hour}:${form.available_minute}`,
       photo_url: photoUrl,
       allergen_info: form.allergen_info.trim(),
+      // Left as null only when editing an older listing that was never classified
+      food_type: form.food_type || null,
     };
 
     let result;
@@ -231,6 +243,39 @@ export function ListingFormModal({
                 ))}
               </select>
             </div>
+          </div>
+          <div role="radiogroup" aria-labelledby="food-type-label">
+            <label id="food-type-label" className="label-field">
+              Food type {editing && !editing.food_type ? <span className="text-ink-400 font-normal">(not set yet)</span> : '*'}
+            </label>
+            <div className="grid grid-cols-2 gap-3 max-w-md">
+              {([
+                { value: 'veg', label: 'Vegetarian' },
+                { value: 'non_veg', label: 'Non-vegetarian' },
+              ] as { value: FoodType; label: string }[]).map((o) => {
+                const selected = form.food_type === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setForm((f) => ({ ...f, food_type: o.value }))}
+                    className={`flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-3 text-left text-sm font-semibold transition-colors ${
+                      selected
+                        ? 'border-orange-500 bg-orange-50 text-ink-900'
+                        : 'border-ink-900/10 bg-white text-ink-700 hover:border-orange-300'
+                    }`}
+                  >
+                    <FoodTypeMark type={o.value} size={18} />
+                    {o.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-ink-400 mt-1.5">
+              Customers can filter by this, so please choose carefully.
+            </p>
           </div>
           <div>
             <label className="label-field">Description *</label>
@@ -447,6 +492,9 @@ export function ListingCard({
       )}
       <div className="flex gap-2 flex-wrap mb-3">
         <Badge variant="orange">{listing.category}</Badge>
+        {listing.food_type === 'veg' && <Badge variant="green">Veg</Badge>}
+        {listing.food_type === 'non_veg' && <Badge variant="error">Non-veg</Badge>}
+        {!listing.food_type && <Badge variant="neutral">Food type not set</Badge>}
         {discount > 0 && <Badge variant="orange">-{discount}%</Badge>}
         {archived && <Badge variant="neutral">Archived</Badge>}
         {soldOut && <Badge variant="error">Sold out</Badge>}

@@ -24,6 +24,9 @@ export interface Business extends PublicBusiness {
   reviewed_at?: string | null;
 }
 
+// Set by the business when it creates a listing. Older listings may have no value (unknown).
+export type FoodType = 'veg' | 'non_veg';
+
 export interface Listing {
   id: string;
   business_id: string;
@@ -37,6 +40,8 @@ export interface Listing {
   available_until: string | null;
   photo_url: string | null;
   allergen_info: string;
+  // Vegetarian / non-vegetarian, chosen by the business. Null or missing means it was never classified.
+  food_type?: FoodType | null;
   is_active: boolean;
   created_at: string;
   // Set when a business archives an item; archived items are never shown to customers

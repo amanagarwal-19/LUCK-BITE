@@ -18,6 +18,9 @@ import PickupQr from '@/components/PickupQr';
 import FoodImage from '@/components/FoodImage';
 import HowItWorks from '@/components/HowItWorks';
 import HoldTimer from '@/components/HoldTimer';
+import FoodTypeBadge, { FoodTypeMark } from '@/components/FoodTypeBadge';
+import { SORT_OPTIONS, sortLabel, filterListings, sortListings, parsePriceInput } from '@/lib/marketplaceFilters';
+import type { SortKey } from '@/lib/marketplaceFilters';
 import { useNearbySettings, formatDistance, formatTimeLeft, mapUrl, RADIUS_OPTIONS } from '@/lib/nearby';
 import PhoneInput from '@/components/PhoneInput';
 import { useFavourites } from '@/hooks/useFavourites';
@@ -47,6 +50,10 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
   const [tab, setTab] = useState<CustomerTab>('marketplace');
   const [category, setCategory] = useState<string>('all');
   const [maxPrice, setMaxPrice] = useState<string>('');
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [vegOnly, setVegOnly] = useState(false);
+  // null = automatic: nearest first when location is on, otherwise newest first (the order listings load in)
+  const [sortChoice, setSortChoice] = useState<SortKey | null>(null);
   const [search, setSearch] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
@@ -61,33 +68,100 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
     window.scrollTo(0, 0);
   };
 
-  const filtered = useMemo(() => {
-    return listings.filter((l) => {
-      if (category !== 'all' && l.category !== category) return false;
-      if (maxPrice && l.discounted_price > parseFloat(maxPrice)) return false;
-      if (search) {
-        const q = search.toLowerCase();
-        return (
-          l.meal_name.toLowerCase().includes(q) ||
-          l.description.toLowerCase().includes(q) ||
-          (l.business?.name.toLowerCase().includes(q) ?? false)
-        );
-      }
-      return true;
-    });
-  }, [listings, category, maxPrice, search]);
+  // One pipeline: filter first, then sort, so changing the sort never drops an active filter
+  const autoSort: SortKey = nearby.active ? (nearby.sortBy === 'time' ? 'time' : 'nearest') : 'newest';
+  const sortKey: SortKey = sortChoice ?? autoSort;
+  const filtered = useMemo(
+    () => sortListings(filterListings(listings, { search, category, vegOnly, minPrice, maxPrice }), sortKey),
+    [listings, search, category, vegOnly, minPrice, maxPrice, sortKey]
+  );
 
-  const activeFilterCount = (category !== 'all' ? 1 : 0) + (maxPrice ? 1 : 0);
-  // The category chips are always visible, so the Filters button only counts the hidden price limit
-  const priceFilterCount = maxPrice ? 1 : 0;
+  // Filters that hide items (the sort order is counted separately)
+  const activeFilterCount =
+    (category !== 'all' ? 1 : 0) + (parsePriceInput(maxPrice) !== null ? 1 : 0) + (parsePriceInput(minPrice) !== null ? 1 : 0) + (vegOnly ? 1 : 0);
+  // The category chips are always visible, so the Filters button counts the filters that live inside the panel
+  const panelFilterCount =
+    (vegOnly ? 1 : 0) + (parsePriceInput(minPrice) !== null ? 1 : 0) + (parsePriceInput(maxPrice) !== null ? 1 : 0) + (sortChoice !== null ? 1 : 0);
   // Is anything available at all (ignoring the location radius)? Used to word the empty state correctly
   const anythingAvailable = allListings.listings.some((l) => isListingAvailable(l, nowMs));
   const hasSearchOrFilters = activeFilterCount > 0 || search.trim() !== '';
   const nextRadius = RADIUS_OPTIONS.find((r) => r > nearby.radiusKm);
+
+  // Draft values for the Filters panel: they only take effect when "Apply filters" is pressed
+  type FilterDraft = { sort: SortKey; vegOnly: boolean; minPrice: string; maxPrice: string; category: string };
+  const currentDraft = (): FilterDraft => ({ sort: sortKey, vegOnly, minPrice, maxPrice, category });
+  const [draft, setDraft] = useState<FilterDraft>(currentDraft);
+  const toggleFilters = () => {
+    if (!showFilters) setDraft(currentDraft());
+    setShowFilters((v) => !v);
+  };
+  const applySort = (key: SortKey) => {
+    // "Nearest" and "collection time" are handled by the existing near-me query
+    if (key === 'nearest') {
+      nearby.setSortBy('distance');
+      setSortChoice(null);
+    } else if (key === 'time') {
+      nearby.setSortBy('time');
+      setSortChoice(null);
+    } else {
+      setSortChoice(key);
+    }
+  };
+  const applyDraft = () => {
+    setVegOnly(draft.vegOnly);
+    setMinPrice(draft.minPrice);
+    setMaxPrice(draft.maxPrice);
+    setCategory(draft.category);
+    const needsLocation = SORT_OPTIONS.find((o) => o.key === draft.sort)?.needsLocation ?? false;
+    if (draft.sort !== sortKey && (!needsLocation || nearby.active)) applySort(draft.sort);
+    setShowFilters(false);
+  };
+  // Resets the filter controls and sort order. The search text and the location settings are left alone.
+  const clearAllFilters = () => {
+    setCategory('all');
+    setVegOnly(false);
+    setMinPrice('');
+    setMaxPrice('');
+    setSortChoice(null);
+    nearby.setSortBy('distance');
+    setDraft({
+      sort: nearby.active ? 'nearest' : 'newest',
+      vegOnly: false,
+      minPrice: '',
+      maxPrice: '',
+      category: 'all',
+    });
+  };
+  // Removing one active filter keeps the open panel's draft in step
+  const chooseCategory = (cat: string) => {
+    setCategory(cat);
+    setDraft((d) => ({ ...d, category: cat }));
+  };
+  const removeVeg = () => {
+    setVegOnly(false);
+    setDraft((d) => ({ ...d, vegOnly: false }));
+  };
+  const removeMin = () => {
+    setMinPrice('');
+    setDraft((d) => ({ ...d, minPrice: '' }));
+  };
+  const removeMax = () => {
+    setMaxPrice('');
+    setDraft((d) => ({ ...d, maxPrice: '' }));
+  };
+  const resetSort = () => {
+    setSortChoice(null);
+    nearby.setSortBy('distance');
+    setDraft((d) => ({ ...d, sort: nearby.active ? 'nearest' : 'newest' }));
+  };
+  // Used by the empty state: clears the search and every filter that hides items (not the sort order)
   const clearSearchAndFilters = () => {
     setSearch('');
     setCategory('all');
+    setVegOnly(false);
+    setMinPrice('');
     setMaxPrice('');
+    setDraft((d) => ({ ...d, vegOnly: false, minPrice: '', maxPrice: '', category: 'all' }));
   };
 
   // Refresh the lists quietly in the background
@@ -198,47 +272,58 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
                 />
               </div>
               <button
-                onClick={() => setShowFilters((v) => !v)}
+                onClick={toggleFilters}
                 aria-expanded={showFilters}
-                aria-controls="price-filter-panel"
+                aria-controls="filters-panel"
                 className="btn-secondary lb-press flex-shrink-0 !px-4 !py-3"
               >
                 <SlidersHorizontal size={18} /> <span>Filters</span>
-                {priceFilterCount > 0 && (
+                {panelFilterCount > 0 && (
                   <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange-500 px-1.5 text-[11px] font-bold text-white">
-                    {priceFilterCount}
+                    {panelFilterCount}
                   </span>
                 )}
               </button>
             </div>
 
-            {/* Price filter (expands smoothly) */}
-            <div id="price-filter-panel" className="lb-expand" data-open={showFilters}>
+            {/* Filters and sorting (expands smoothly) */}
+            <div id="filters-panel" className="lb-expand" data-open={showFilters}>
               <div className="lb-expand-inner">
-                <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                    <div className="sm:w-72">
-                      <label htmlFor="max-price" className="label-field">Maximum discounted price (₹)</label>
-                      <input
-                        id="max-price"
-                        type="number"
-                        min="0"
-                        step="0.50"
-                        placeholder="No limit"
-                        value={maxPrice}
-                        onChange={(e) => setMaxPrice(e.target.value)}
-                        className="input-field"
-                      />
-                    </div>
-                    {maxPrice && (
-                      <button onClick={() => setMaxPrice('')} className="btn-ghost lb-press !text-orange-600">
-                        <X size={15} /> Clear price limit
-                      </button>
-                    )}
-                  </div>
-                </div>
+                <FiltersPanel
+                  draft={draft}
+                  setDraft={setDraft}
+                  locationActive={nearby.active}
+                  onApply={applyDraft}
+                  onClear={clearAllFilters}
+                />
               </div>
             </div>
+
+            {/* Active filters */}
+            {(panelFilterCount > 0 || category !== 'all') && (
+              <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters">
+                {vegOnly && (
+                  <ActiveChip onRemove={removeVeg} label="Vegetarian only">
+                    <FoodTypeMark type="veg" size={13} /> Vegetarian only
+                  </ActiveChip>
+                )}
+                {parsePriceInput(minPrice) !== null && (
+                  <ActiveChip onRemove={removeMin} label="minimum price">Min ₹{parsePriceInput(minPrice)}</ActiveChip>
+                )}
+                {parsePriceInput(maxPrice) !== null && (
+                  <ActiveChip onRemove={removeMax} label="maximum price">Max ₹{parsePriceInput(maxPrice)}</ActiveChip>
+                )}
+                {sortChoice !== null && (
+                  <ActiveChip onRemove={resetSort} label="sort order">Sorted: {sortLabel(sortChoice)}</ActiveChip>
+                )}
+                <button
+                  onClick={clearAllFilters}
+                  className="rounded-md px-1.5 py-1 text-xs font-bold text-orange-600 hover:underline"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
 
             {/* Category chips */}
             <div
@@ -251,7 +336,7 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
                 return (
                   <button
                     key={cat}
-                    onClick={() => setCategory(cat)}
+                    onClick={() => chooseCategory(cat)}
                     aria-pressed={active}
                     className={`lb-press flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
                       active
@@ -298,6 +383,7 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
                 hasAnyListings={listings.length > 0}
                 anythingAvailable={anythingAvailable}
                 hasSearchOrFilters={hasSearchOrFilters}
+                vegOnly={vegOnly}
                 onExpand={() => nextRadius && nearby.setRadiusKm(nextRadius)}
                 onShowAll={nearby.showAll}
                 onClear={clearSearchAndFilters}
@@ -308,9 +394,10 @@ export default function CustomerMarketplace({ onBack }: { onBack: () => void }) 
             {!loading && !error && filtered.length > 0 && (
               <>
                 <p className="mb-3 text-sm text-moss" aria-live="polite">
-                  <span className="font-semibold text-forest">{filtered.length}</span> food item{filtered.length !== 1 ? 's' : ''}
+                  <span className="font-semibold text-forest">{filtered.length}</span>{vegOnly ? ' vegetarian' : ''} food item{filtered.length !== 1 ? 's' : ''}
                   {category !== 'all' ? ` in ${category}` : ''}
                   {nearby.active ? ` within ${nearby.radiusKm} km` : ' available'}
+                  <span className="text-moss"> · {sortLabel(sortKey)}</span>
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                   {filtered.map((listing, i) => (
@@ -652,6 +739,7 @@ function ListingCard({ listing, onClick, index = 0 }: { listing: Listing; onClic
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-forest shadow-sm">
           {listing.category}
         </span>
+        <FoodTypeBadge type={listing.food_type} className="absolute bottom-3 left-3" />
         {soldOut ? (
           <span className="absolute right-3 top-3 rounded-full bg-error-700 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
             Sold out
@@ -728,6 +816,7 @@ function EmptyListings({
   hasAnyListings,
   anythingAvailable,
   hasSearchOrFilters,
+  vegOnly,
   onExpand,
   onShowAll,
   onClear,
@@ -739,6 +828,7 @@ function EmptyListings({
   hasAnyListings: boolean;
   anythingAvailable: boolean;
   hasSearchOrFilters: boolean;
+  vegOnly: boolean;
   onExpand: () => void;
   onShowAll: () => void;
   onClear: () => void;
@@ -752,8 +842,14 @@ function EmptyListings({
   let title: string;
   let text: string;
   if (hiddenByFilters) {
-    title = 'No food items match your search';
-    text = 'Try a different search, or clear your filters to see everything available.';
+    if (vegOnly) {
+      title = 'No vegetarian items match';
+      text =
+        'Only items the business has marked vegetarian are shown here, so older listings without a food type are left out. Try changing your search or other filters, or turn off Vegetarian only.';
+    } else {
+      title = 'No food items match your search';
+      text = 'Try a different search, or clear your filters to see everything available.';
+    }
   } else if (noneNearby) {
     title = 'No food listings nearby right now';
     text = `Nothing is available within ${radiusKm} km at the moment. Try a wider radius, or view everything that's available.`;
@@ -945,6 +1041,12 @@ function ListingDetailModal({
 
           <div className="mb-2 flex flex-wrap gap-2">
             <Badge variant="orange">{listing.category}</Badge>
+            {listing.food_type && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-xs font-bold text-forest-900" title={listing.food_type === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}>
+                <FoodTypeMark type={listing.food_type} size={13} />
+                {listing.food_type === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}
+              </span>
+            )}
             <Badge variant="neutral">{listing.quantity_available} available</Badge>
           </div>
 
@@ -1247,6 +1349,193 @@ function ConfirmRow({ label, value }: { label: string; value: string }) {
     <div className="flex items-start justify-between gap-3">
       <span className="text-moss">{label}</span>
       <span className="text-right font-semibold text-forest-900">{value}</span>
+    </div>
+  );
+}
+
+
+// A small removable pill showing one active filter
+function ActiveChip({ children, onRemove, label }: { children: React.ReactNode; onRemove: () => void; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 py-1 pl-3 pr-1.5 text-xs font-semibold text-orange-800">
+      {children}
+      <button
+        onClick={onRemove}
+        aria-label={`Remove ${label} filter`}
+        className="flex h-5 w-5 items-center justify-center rounded-full text-orange-700 hover:bg-orange-100"
+      >
+        <X size={12} />
+      </button>
+    </span>
+  );
+}
+
+// The Filters panel: Sort by, Dietary preferences, Price range and Food categories.
+// Changes are kept as a draft until "Apply filters" is pressed.
+function FiltersPanel({
+  draft,
+  setDraft,
+  locationActive,
+  onApply,
+  onClear,
+}: {
+  draft: { sort: SortKey; vegOnly: boolean; minPrice: string; maxPrice: string; category: string };
+  setDraft: React.Dispatch<React.SetStateAction<{ sort: SortKey; vegOnly: boolean; minPrice: string; maxPrice: string; category: string }>>;
+  locationActive: boolean;
+  onApply: () => void;
+  onClear: () => void;
+}) {
+  const min = parsePriceInput(draft.minPrice);
+  const max = parsePriceInput(draft.maxPrice);
+  const priceError =
+    (draft.minPrice.trim() !== '' && min === null) || (draft.maxPrice.trim() !== '' && max === null)
+      ? 'Please enter a valid amount.'
+      : min !== null && max !== null && min > max
+      ? 'The minimum price cannot be higher than the maximum price.'
+      : null;
+
+  const heading = 'mb-2.5 font-sans text-xs font-bold uppercase tracking-wider text-moss';
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <div className="space-y-5">
+        {/* Sort by */}
+        <section>
+          <h3 id="sort-heading" className={heading}>Sort by</h3>
+          <div role="radiogroup" aria-labelledby="sort-heading" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {SORT_OPTIONS.map((o) => {
+              const disabled = o.needsLocation && !locationActive;
+              const selected = draft.sort === o.key;
+              return (
+                <button
+                  key={o.key}
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={disabled}
+                  onClick={() => setDraft((d) => ({ ...d, sort: o.key }))}
+                  className={`lb-press flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
+                    selected
+                      ? 'border-orange-500 bg-orange-50 text-forest-900'
+                      : 'border-line bg-white text-forest/85 hover:border-orange-300'
+                  }`}
+                >
+                  <span
+                    className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border-2 ${
+                      selected ? 'border-orange-500' : 'border-[#C9C7BD]'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {selected && <span className="h-2 w-2 rounded-full bg-orange-500" />}
+                  </span>
+                  <span className="min-w-0">
+                    {o.label}
+                    {disabled && <span className="block text-[11px] font-medium text-moss">Turn on location to use this</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs text-moss">Price sorting uses the discounted price you actually pay.</p>
+        </section>
+
+        {/* Dietary preferences */}
+        <section className="border-t border-line pt-5">
+          <h3 className={heading}>Dietary preferences</h3>
+          <button
+            role="switch"
+            aria-checked={draft.vegOnly}
+            onClick={() => setDraft((d) => ({ ...d, vegOnly: !d.vegOnly }))}
+            className="lb-press flex w-full items-center justify-between gap-4 rounded-xl border border-line px-4 py-3 text-left hover:border-orange-300"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <FoodTypeMark type="veg" size={20} />
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-forest-900">Vegetarian only</span>
+                <span className="block text-xs text-moss">
+                  Shows only items the business has marked vegetarian.
+                </span>
+              </span>
+            </span>
+            <span
+              className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors ${draft.vegOnly ? 'bg-green-600' : 'bg-[#C9C7BD]'}`}
+              aria-hidden="true"
+            >
+              <span
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                  draft.vegOnly ? 'translate-x-[22px]' : 'translate-x-0.5'
+                }`}
+              />
+            </span>
+          </button>
+        </section>
+
+        {/* Price range */}
+        <section className="border-t border-line pt-5">
+          <h3 className={heading}>Price range (discounted price)</h3>
+          <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+            {([
+              { id: 'min-price', label: 'Minimum', key: 'minPrice' as const, placeholder: 'No minimum' },
+              { id: 'max-price', label: 'Maximum', key: 'maxPrice' as const, placeholder: 'No maximum' },
+            ]).map((f) => (
+              <div key={f.id}>
+                <label htmlFor={f.id} className="label-field">{f.label}</label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-medium text-moss">₹</span>
+                  <input
+                    id={f.id}
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.50"
+                    placeholder={f.placeholder}
+                    value={draft[f.key]}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setDraft((d) => (f.key === 'minPrice' ? { ...d, minPrice: v } : { ...d, maxPrice: v }));
+                    }}
+                    aria-invalid={priceError ? true : undefined}
+                    className="input-field pl-8"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          {priceError && (
+            <p role="alert" className="mt-2 text-xs font-semibold text-error-700">{priceError}</p>
+          )}
+        </section>
+
+        {/* Food categories */}
+        <section className="border-t border-line pt-5">
+          <h3 id="category-heading" className={heading}>Food categories</h3>
+          <div role="group" aria-labelledby="category-heading" className="flex flex-wrap gap-2">
+            {['all', ...MEAL_CATEGORIES].map((cat) => {
+              const active = draft.category === cat;
+              return (
+                <button
+                  key={cat}
+                  aria-pressed={active}
+                  onClick={() => setDraft((d) => ({ ...d, category: cat }))}
+                  className={`lb-press rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
+                    active
+                      ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                      : 'border-line bg-white text-forest/80 hover:border-orange-300 hover:bg-orange-50'
+                  }`}
+                >
+                  {cat === 'all' ? 'All' : cat}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:justify-end">
+        <button onClick={onClear} className="btn-secondary lb-press w-full sm:w-auto">Clear all</button>
+        <button onClick={onApply} disabled={!!priceError} className="btn-primary lb-press w-full sm:w-auto">
+          Apply filters
+        </button>
+      </div>
     </div>
   );
 }
