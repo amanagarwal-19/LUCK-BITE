@@ -6,7 +6,8 @@ import { BUSINESS_TYPES } from '@/types';
 import LocationPicker from '@/components/LocationPicker';
 import PhoneInput from '@/components/PhoneInput';
 import type { PickedLocation } from '@/components/LocationPicker';
-import Logo from '@/components/Logo';
+import BusinessHeader from '@/components/BusinessHeader';
+import '@/styles/business-theme.css';
 
 const MAX_DOC_MB = 5;
 const ALLOWED_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -123,14 +124,14 @@ export default function BusinessProfileForm({
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-cream-100">
+      <div className="business-theme min-h-screen">
         <Header onBack={onBack} />
         <div className="max-w-md mx-auto px-5 sm:px-8 py-16 text-center">
           <div className="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mx-auto mb-4">
             <FileCheck size={34} className="text-orange-600" />
           </div>
-          <h1 className="text-2xl font-bold text-ink-900 mb-2">Registration submitted</h1>
-          <p className="text-ink-600 text-sm mb-6">
+          <h1 className="text-2xl font-bold text-forest-900 mb-2">Registration submitted</h1>
+          <p className="text-moss text-sm mb-6">
             Your business is now <strong>pending verification</strong>. An administrator will review your details and
             document. You can start listing food as soon as it is approved.
           </p>
@@ -141,16 +142,16 @@ export default function BusinessProfileForm({
   }
 
   return (
-    <div className="min-h-screen bg-cream-100">
+    <div className="business-theme min-h-screen">
       <Header onBack={onBack} />
 
       <div className="max-w-2xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-ink-900 flex items-center justify-center mx-auto mb-4 shadow-card">
-            <Store size={28} className="text-cream-100" />
+          <div className="w-14 h-14 rounded-2xl bg-forest flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <Store size={28} className="text-white" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-ink-900 mb-2">Register Your Business</h1>
-          <p className="text-ink-600 text-sm">
+          <h1 className="text-2xl sm:text-3xl font-bold text-forest-900 mb-2">Register Your Business</h1>
+          <p className="text-moss text-sm">
             We verify every business before it can list food. Your registration will start as
             "Pending verification".
           </p>
@@ -196,7 +197,7 @@ export default function BusinessProfileForm({
             </div>
           </section>
 
-          <section className="space-y-5 pt-6 border-t border-ink-900/5">
+          <section className="space-y-5 pt-6 border-t border-line">
             <SectionTitle step={2}>Location</SectionTitle>
             <Field icon={<MapPin size={18} />} label="Business Location" required>
               <LocationPicker
@@ -209,7 +210,7 @@ export default function BusinessProfileForm({
             </Field>
           </section>
 
-          <section className="space-y-5 pt-6 border-t border-ink-900/5">
+          <section className="space-y-5 pt-6 border-t border-line">
             <SectionTitle step={3}>Contact details</SectionTitle>
             <div className="grid sm:grid-cols-2 gap-5">
               <Field icon={<Mail size={18} />} label="Business Email" required>
@@ -225,14 +226,14 @@ export default function BusinessProfileForm({
 
               <Field icon={<Phone size={18} />} label="Mobile Number" required>
                 <PhoneInput value={phone} onChange={setPhone} />
-                <p className="text-xs text-ink-400 mt-1.5">10 digits, numbers only</p>
+                <p className="text-xs text-moss/70 mt-1.5">10 digits, numbers only</p>
               </Field>
             </div>
           </section>
 
-          <section className="pt-6 border-t border-ink-900/5">
-            <SectionTitle step={4}>Verification <span className="font-normal text-ink-400">(optional)</span></SectionTitle>
-            <p className="text-xs text-ink-500 mt-1 mb-5">
+          <section className="pt-6 border-t border-line">
+            <SectionTitle step={4}>Verification <span className="font-normal text-moss/70">(optional)</span></SectionTitle>
+            <p className="text-xs text-moss mt-1 mb-5">
               Only the administrator can see these. Adding your FSSAI details helps us verify your business faster.
             </p>
 
@@ -249,21 +250,21 @@ export default function BusinessProfileForm({
             <div className="mt-5">
               <label className="label-field">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="text-ink-400"><Upload size={18} /></span>
+                  <span className="text-moss/70"><Upload size={18} /></span>
                   FSSAI certificate or proof of authorization
                 </span>
               </label>
               <button
                 type="button"
                 onClick={() => docInput.current?.click()}
-                className="w-full rounded-xl border-2 border-dashed border-ink-900/15 py-5 px-4 text-center text-ink-500 hover:border-orange-300 hover:text-orange-600 transition-colors"
+                className="w-full rounded-xl border-2 border-dashed border-line py-5 px-4 text-center text-moss hover:border-orange-300 hover:text-orange-600 transition-colors"
               >
                 {doc ? (
-                  <span className="text-sm font-medium text-ink-800 break-all">{doc.name}</span>
+                  <span className="text-sm font-medium text-forest-900 break-all">{doc.name}</span>
                 ) : (
                   <>
                     <span className="block text-sm font-medium">Click to upload a document (optional)</span>
-                    <span className="block text-xs text-ink-400 mt-0.5">
+                    <span className="block text-xs text-moss/70 mt-0.5">
                       FSSAI certificate, business licence or authorization letter. PDF, JPG, PNG or WebP, up to 5 MB.
                     </span>
                   </>
@@ -289,7 +290,7 @@ export default function BusinessProfileForm({
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting ? 'Submitting…' : 'Submit for Verification'}
             </button>
-            <p className="text-center text-xs text-ink-400 mt-3">
+            <p className="text-center text-xs text-moss/70 mt-3">
               Your business starts as "Pending verification" until an administrator reviews it.
             </p>
           </div>
@@ -301,15 +302,13 @@ export default function BusinessProfileForm({
 
 function Header({ onBack }: { onBack: () => void }) {
   return (
-    <header className="sticky top-0 z-30 bg-cream-50/90 backdrop-blur border-b border-ink-900/5">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-3.5 flex items-center gap-4">
+    <BusinessHeader
+      left={
         <button onClick={onBack} className="btn-ghost -ml-2">
           <ArrowLeft size={18} /> <span className="hidden sm:inline">Back</span>
         </button>
-        <Logo size="sm" />
-        <span className="ml-auto badge bg-ink-900/5 text-ink-600">Business</span>
-      </div>
-    </header>
+      }
+    />
   );
 }
 
@@ -328,7 +327,7 @@ function Field({
     <div>
       <label className="label-field">
         <span className="inline-flex items-center gap-1.5">
-          <span className="text-ink-400">{icon}</span>
+          <span className="text-moss">{icon}</span>
           {label}
           {required && <span className="text-orange-500">*</span>}
         </span>
@@ -340,8 +339,8 @@ function Field({
 
 function SectionTitle({ step, children }: { step: number; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2.5 font-bold text-ink-900">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-orange-700">
+    <h2 className="flex items-center gap-2.5 font-bold text-forest-900">
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">
         {step}
       </span>
       <span>{children}</span>

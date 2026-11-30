@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, Pencil, Trash2, Eye, EyeOff, Package, Clock, Tag, AlertTriangle, ImagePlus, X, Archive, ArchiveRestore, RefreshCw } from 'lucide-react';
+import { Pencil, Trash2, Eye, EyeOff, Package, Clock, AlertTriangle, ImagePlus, X, Archive, ArchiveRestore, RefreshCw, Search, CheckCircle2, Circle, ChevronDown } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { MEAL_CATEGORIES } from '@/types';
 import type { Listing, FoodType } from '@/types';
 import { FoodTypeMark } from '@/components/FoodTypeBadge';
 import { Badge } from '@/components/Badge';
+import FoodImage from '@/components/FoodImage';
+import FoodTypeBadge from '@/components/FoodTypeBadge';
 import Modal from '@/components/Modal';
-import { availabilityText } from '@/lib/utils';
+import { availabilityText, isListingAvailable } from '@/lib/utils';
 import { friendlyListingError } from '@/lib/errors';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -44,6 +46,7 @@ export function ListingFormModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     if (editing) {
@@ -211,19 +214,110 @@ export function ListingFormModal({
   // Live discount preview, worked out from the two prices typed in
   const origNum = parseFloat(form.original_price);
   const discNum = parseFloat(form.discounted_price);
+  const qtyNum = parseInt(form.quantity_available);
   const discountPreview =
     origNum > 0 && discNum >= 0 && discNum <= origNum ? Math.round((1 - discNum / origNum) * 100) : null;
+  const pricesOk = !isNaN(origNum) && !isNaN(discNum) && origNum >= 0 && discNum >= 0 && discNum <= origNum;
+
+  // Small guide for businesses. Required items follow the existing validation; the rest are only suggestions.
+  const foodTypeRequired = !editing;
+  const checklist: { label: string; done: boolean; note?: string }[] = [
+    { label: 'Name and description', done: !!form.meal_name.trim() && !!form.description.trim() },
+    { label: 'Food type', done: !!form.food_type, note: foodTypeRequired ? undefined : 'recommended' },
+    { label: 'Prices and quantity', done: pricesOk && !isNaN(qtyNum) && qtyNum >= 0 },
+    { label: 'Collection deadline', done: !!form.available_hour && !!form.available_minute },
+    { label: 'Photo of the actual food', done: !!(photoPreview || existingPhotoUrl), note: 'recommended' },
+    { label: 'Allergen & storage info', done: !!form.allergen_info.trim(), note: 'recommended' },
+  ];
+  const doneCount = checklist.filter((c) => c.done).length;
+  const previewPhoto = photoPreview ?? existingPhotoUrl;
+  const previewUntil = form.available_hour && form.available_minute ? `${form.available_hour}:${form.available_minute}` : null;
 
   return (
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Listing' : 'Add New Listing'} size="lg">
       <div className="space-y-6">
-        {/* Basic details */}
-        <section className="space-y-4">
-          <h3 className="text-sm font-bold text-ink-900">Food details</h3>
+        {/* Completeness guide + optional preview */}
+        <div className="rounded-2xl border border-line bg-subtle/60 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-forest-900">
+                {doneCount} of {checklist.length} complete
+              </p>
+              <div className="mt-1.5 h-1.5 w-40 max-w-full overflow-hidden rounded-full bg-white">
+                <div
+                  className="h-full rounded-full bg-orange-500 transition-all duration-500"
+                  style={{ width: `${(doneCount / checklist.length) * 100}%` }}
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPreview((v) => !v)}
+              aria-expanded={showPreview}
+              aria-controls="listing-preview"
+              className="btn-secondary bz-press !px-3 !py-2 text-sm"
+            >
+              <Eye size={15} /> {showPreview ? 'Hide preview' : 'Preview'}
+              <ChevronDown size={14} className={`transition-transform ${showPreview ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+            {checklist.map((c) => (
+              <li key={c.label} className={`flex items-center gap-1.5 text-xs ${c.done ? 'font-semibold text-green-600' : 'text-moss'}`}>
+                {c.done ? <CheckCircle2 size={14} /> : <Circle size={14} />}
+                {c.label}
+                {!c.done && c.note && <span className="text-moss/70">({c.note})</span>}
+              </li>
+            ))}
+          </ul>
+
+          <div id="listing-preview" className="bz-expand" data-open={showPreview}>
+            <div className="bz-expand-inner">
+              <div className="mx-auto mt-4 max-w-xs overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+                <div className="relative aspect-video w-full overflow-hidden bg-subtle">
+                  <FoodImage src={previewPhoto} alt={form.meal_name || 'Item preview'} category={form.category} />
+                  {discountPreview !== null && discountPreview > 0 && (
+                    <span className="absolute right-2.5 top-2.5 rounded-full bg-orange-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                      {discountPreview}% off
+                    </span>
+                  )}
+                  <FoodTypeBadge type={form.food_type || null} className="absolute bottom-2.5 left-2.5" />
+                </div>
+                <div className="p-3.5">
+                  <p className="line-clamp-1 font-bold text-forest-900">{form.meal_name.trim() || 'Item name'}</p>
+                  <p className="mt-0.5 line-clamp-2 min-h-[2.25rem] text-xs text-moss">
+                    {form.description.trim() || 'Your description appears here.'}
+                  </p>
+                  <div className="mt-2 flex items-end justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-xl font-bold text-forest-900">
+                        {pricesOk ? `₹${discNum.toFixed(2)}` : '₹—'}
+                      </span>
+                      {pricesOk && origNum > discNum && (
+                        <span className="text-xs text-moss line-through">₹{origNum.toFixed(2)}</span>
+                      )}
+                    </div>
+                    <span className="text-xs font-semibold text-forest">
+                      {!isNaN(qtyNum) && qtyNum >= 0 ? `${qtyNum} left` : ''}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-moss">
+                    <Clock size={12} /> {previewUntil ? `Available till ${previewUntil}` : 'Collection time not set'}
+                  </p>
+                </div>
+              </div>
+              <p className="mt-2 text-center text-[11px] text-moss">A simple preview of the details customers will see.</p>
+            </div>
+          </div>
+        </div>
+
+        {/* 1. Food details */}
+        <FormSection step={1} title="Food details">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="label-field">Item / Meal Name *</label>
+              <label htmlFor="lf-name" className="label-field">Item / Meal Name *</label>
               <input
+                id="lf-name"
                 type="text"
                 value={form.meal_name}
                 onChange={(e) => update('meal_name', e.target.value)}
@@ -232,8 +326,9 @@ export function ListingFormModal({
               />
             </div>
             <div>
-              <label className="label-field">Category</label>
+              <label htmlFor="lf-category" className="label-field">Category</label>
               <select
+                id="lf-category"
                 value={form.category}
                 onChange={(e) => update('category', e.target.value)}
                 className="input-field"
@@ -244,11 +339,26 @@ export function ListingFormModal({
               </select>
             </div>
           </div>
+          <div>
+            <label htmlFor="lf-desc" className="label-field">Description *</label>
+            <textarea
+              id="lf-desc"
+              value={form.description}
+              onChange={(e) => update('description', e.target.value)}
+              placeholder="Describe your food: what it is, how it tastes, serving size…"
+              rows={3}
+              className="input-field resize-none"
+            />
+          </div>
+        </FormSection>
+
+        {/* 2. Food classification */}
+        <FormSection step={2} title="Food classification">
           <div role="radiogroup" aria-labelledby="food-type-label">
             <label id="food-type-label" className="label-field">
-              Food type {editing && !editing.food_type ? <span className="text-ink-400 font-normal">(not set yet)</span> : '*'}
+              Food type {editing && !editing.food_type ? <span className="font-normal text-moss">(not set yet)</span> : '*'}
             </label>
-            <div className="grid grid-cols-2 gap-3 max-w-md">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:max-w-md">
               {([
                 { value: 'veg', label: 'Vegetarian' },
                 { value: 'non_veg', label: 'Non-vegetarian' },
@@ -261,10 +371,10 @@ export function ListingFormModal({
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setForm((f) => ({ ...f, food_type: o.value }))}
-                    className={`flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-3 text-left text-sm font-semibold transition-colors ${
+                    className={`bz-press flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-3 text-left text-sm font-semibold ${
                       selected
-                        ? 'border-orange-500 bg-orange-50 text-ink-900'
-                        : 'border-ink-900/10 bg-white text-ink-700 hover:border-orange-300'
+                        ? 'border-orange-500 bg-orange-50 text-forest-900'
+                        : 'border-line bg-white text-forest/85 hover:border-orange-300'
                     }`}
                   >
                     <FoodTypeMark type={o.value} size={18} />
@@ -273,29 +383,63 @@ export function ListingFormModal({
                 );
               })}
             </div>
-            <p className="text-xs text-ink-400 mt-1.5">
+            <p className="mt-1.5 text-xs text-moss">
               Customers can filter by this, so please choose carefully.
             </p>
           </div>
-          <div>
-            <label className="label-field">Description *</label>
-            <textarea
-              value={form.description}
-              onChange={(e) => update('description', e.target.value)}
-              placeholder="Describe your food: what it is, how it tastes, serving size…"
-              rows={3}
-              className="input-field resize-none"
-            />
-          </div>
-        </section>
+        </FormSection>
 
-        {/* Pricing and stock */}
-        <section className="space-y-4 pt-6 border-t border-ink-900/5">
-          <h3 className="text-sm font-bold text-ink-900">Price &amp; quantity</h3>
+        {/* 3. Photograph */}
+        <FormSection step={3} title="Photograph">
+          <div>
+            <label className="label-field">
+              Item Photo <span className="font-normal text-moss">(optional, but strongly recommended)</span>
+            </label>
+            {photoPreview || existingPhotoUrl ? (
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-line sm:w-80">
+                <img
+                  src={photoPreview ?? existingPhotoUrl ?? ''}
+                  alt="Item preview"
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={removePhoto}
+                  className="absolute right-2 top-2 rounded-full bg-white/95 p-2 shadow-sm hover:bg-white"
+                  aria-label="Remove photo"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="bz-press flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed border-[#D6D4CB] bg-white py-7 text-moss transition-colors hover:border-orange-300 hover:text-orange-600 sm:w-80"
+              >
+                <ImagePlus size={26} />
+                <span className="text-sm font-semibold">Click to add a photo</span>
+                <span className="text-xs text-moss/80">JPG, PNG or WebP, up to 5 MB</span>
+              </button>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotoChange}
+              className="hidden"
+            />
+            <p className="mt-1.5 text-xs text-moss">Please use a real photo of the food you are offering.</p>
+          </div>
+        </FormSection>
+
+        {/* 4. Price and quantity */}
+        <FormSection step={4} title="Price & quantity">
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
-              <label className="label-field">Quantity Available *</label>
+              <label htmlFor="lf-qty" className="label-field">Quantity Available *</label>
               <input
+                id="lf-qty"
                 type="number"
                 min="0"
                 value={form.quantity_available}
@@ -304,10 +448,11 @@ export function ListingFormModal({
               />
             </div>
             <div>
-              <label className="label-field">Original Price *</label>
+              <label htmlFor="lf-orig" className="label-field">Original Price *</label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-medium text-ink-400">₹</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-medium text-moss">₹</span>
                 <input
+                  id="lf-orig"
                   type="number"
                   min="0"
                   step="0.50"
@@ -319,10 +464,11 @@ export function ListingFormModal({
               </div>
             </div>
             <div>
-              <label className="label-field">Discounted Price *</label>
+              <label htmlFor="lf-disc" className="label-field">Discounted Price *</label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-medium text-ink-400">₹</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-medium text-moss">₹</span>
                 <input
+                  id="lf-disc"
                   type="number"
                   min="0"
                   step="0.50"
@@ -335,13 +481,12 @@ export function ListingFormModal({
             </div>
           </div>
           {discountPreview !== null && discountPreview > 0 && (
-            <p className="text-sm text-green-600 font-medium">Customers will see {discountPreview}% off.</p>
+            <p className="text-sm font-medium text-green-600">Customers will see {discountPreview}% off.</p>
           )}
-        </section>
+        </FormSection>
 
-        {/* Pickup time */}
-        <section className="pt-6 border-t border-ink-900/5">
-          <h3 className="text-sm font-bold text-ink-900 mb-4">Pickup time</h3>
+        {/* 5. Collection deadline */}
+        <FormSection step={5} title="Collection deadline">
           <label className="label-field">Available till (24-hour time) *</label>
           <div className="flex items-center gap-2 max-w-sm">
             <select
@@ -355,7 +500,7 @@ export function ListingFormModal({
                 <option key={h} value={h}>{h}</option>
               ))}
             </select>
-            <span className="font-bold text-ink-600">:</span>
+            <span className="font-bold text-moss">:</span>
             <select
               value={form.available_minute}
               onChange={(e) => update('available_minute', e.target.value)}
@@ -368,57 +513,17 @@ export function ListingFormModal({
               ))}
             </select>
           </div>
-          <p className="text-xs text-ink-400 mt-1.5">Customers can collect until this time. Example: 18:30</p>
-        </section>
+          <p className="text-xs text-moss">Customers can collect until this time. Example: 18:30</p>
+        </FormSection>
 
-        {/* Photo and food safety */}
-        <section className="space-y-4 pt-6 border-t border-ink-900/5">
-          <h3 className="text-sm font-bold text-ink-900">Photo &amp; food information</h3>
+        {/* 6. Allergen and storage information */}
+        <FormSection step={6} title="Allergen & storage information">
           <div>
-            <label className="label-field">
-              Item Photo <span className="text-ink-400 font-normal">(optional)</span>
-            </label>
-            {photoPreview || existingPhotoUrl ? (
-              <div className="relative w-full sm:w-64">
-                <img
-                  src={photoPreview ?? existingPhotoUrl ?? ''}
-                  alt="Item preview"
-                  className="w-full h-40 object-cover rounded-xl border border-ink-900/10"
-                />
-                <button
-                  type="button"
-                  onClick={removePhoto}
-                  className="absolute top-2 right-2 bg-cream-50/90 rounded-full p-2 shadow-card hover:bg-cream-50"
-                  aria-label="Remove photo"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full rounded-xl border-2 border-dashed border-ink-900/15 py-6 flex flex-col items-center gap-1 text-ink-500 hover:border-orange-300 hover:text-orange-600 transition-colors"
-              >
-                <ImagePlus size={24} />
-                <span className="text-sm font-medium">Click to add a photo</span>
-                <span className="text-xs text-ink-400">JPG, PNG or WebP, up to 5 MB</span>
-              </button>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handlePhotoChange}
-              className="hidden"
-            />
-          </div>
-
-          <div>
-            <label className="label-field">
-              Allergen &amp; Storage Info <span className="text-ink-400 font-normal">(recommended)</span>
+            <label htmlFor="lf-allergen" className="label-field">
+              Allergen &amp; Storage Info <span className="font-normal text-moss">(recommended)</span>
             </label>
             <textarea
+              id="lf-allergen"
               value={form.allergen_info}
               onChange={(e) => update('allergen_info', e.target.value)}
               placeholder="Contains wheat, dairy. Keep refrigerated."
@@ -426,22 +531,22 @@ export function ListingFormModal({
               className="input-field resize-none"
             />
           </div>
-        </section>
+        </FormSection>
 
-        {error && (
-          <div className="rounded-xl bg-error-100 border border-error-500/20 p-3">
-            <p className="text-sm text-error-700">{error}</p>
-          </div>
-        )}
-
-        <div>
-          <div className="flex flex-col-reverse sm:flex-row gap-3">
-            <button onClick={onClose} className="btn-secondary sm:flex-1">Cancel</button>
-            <button onClick={handleSave} disabled={saving} className="btn-primary sm:flex-1">
+        {/* Actions stay in reach on small screens */}
+        <div className="sticky bottom-0 -mx-6 -mb-5 border-t border-line bg-white/95 px-6 pb-4 pt-4 backdrop-blur">
+          {error && (
+            <div role="alert" className="mb-3 rounded-xl border border-error-500/20 bg-error-100 p-3">
+              <p className="text-sm text-error-700">{error}</p>
+            </div>
+          )}
+          <div className="flex flex-col-reverse gap-3 sm:flex-row">
+            <button onClick={onClose} className="btn-secondary bz-press sm:flex-1">Cancel</button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary bz-press sm:flex-1">
               {saving ? 'Saving…' : editing ? 'Update Listing' : 'Publish Listing'}
             </button>
           </div>
-          <p className="text-center text-xs text-ink-400 mt-3">
+          <p className="mt-2.5 text-center text-xs text-moss">
             Published listings appear in Discover Food for customers automatically.
           </p>
         </div>
@@ -449,6 +554,102 @@ export function ListingFormModal({
     </Modal>
   );
 }
+
+// A numbered block of the listing form
+function FormSection({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4 border-t border-line pt-6 first-of-type:border-0 first-of-type:pt-0">
+      <h3 className="flex items-center gap-2.5 font-sans text-sm font-bold text-forest-900">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-xs font-bold text-white">{step}</span>
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Listing status and the search / filter toolbar
+// ---------------------------------------------------------------------------
+
+export type ListingStatus = 'live' | 'soldout' | 'expired' | 'hidden';
+export type ListingStatusFilter = 'all' | ListingStatus;
+
+// Worked out from the listing's own data (nothing is stored or changed by this)
+export function getListingStatus(l: Listing, nowMs: number = Date.now()): ListingStatus {
+  if (!l.is_active) return 'hidden';
+  if (l.quantity_available <= 0) return 'soldout';
+  if (l.expires_at && new Date(l.expires_at).getTime() <= nowMs) return 'expired';
+  return isListingAvailable(l, nowMs) ? 'live' : 'hidden';
+}
+
+export const LISTING_FILTERS: { key: ListingStatusFilter; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'live', label: 'Live' },
+  { key: 'soldout', label: 'Sold out' },
+  { key: 'expired', label: 'Expired' },
+  { key: 'hidden', label: 'Hidden' },
+];
+
+export function ListingsToolbar({
+  search,
+  onSearch,
+  filter,
+  onFilter,
+  counts,
+}: {
+  search: string;
+  onSearch: (v: string) => void;
+  filter: ListingStatusFilter;
+  onFilter: (f: ListingStatusFilter) => void;
+  counts: Record<ListingStatusFilter, number>;
+}) {
+  return (
+    <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="relative lg:w-80">
+        <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-moss" />
+        <input
+          type="search"
+          aria-label="Search your listings by food name"
+          placeholder="Search by food name…"
+          value={search}
+          onChange={(e) => onSearch(e.target.value)}
+          className="input-field !py-2.5 pl-10"
+        />
+      </div>
+      <div role="group" aria-label="Filter by status" className="bz-scroll-x -mx-5 flex gap-2 px-5 pb-0.5 sm:mx-0 sm:px-0">
+        {LISTING_FILTERS.map((f) => {
+          const selected = filter === f.key;
+          return (
+            <button
+              key={f.key}
+              onClick={() => onFilter(f.key)}
+              aria-pressed={selected}
+              className={`bz-press flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
+                selected
+                  ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                  : 'border-line bg-white text-forest/80 hover:border-orange-300 hover:bg-orange-50'
+              }`}
+            >
+              {f.label}
+              <span
+                className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                  selected ? 'bg-white/25 text-white' : 'bg-subtle text-moss'
+                }`}
+              >
+                {counts[f.key]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Listing card
+// ---------------------------------------------------------------------------
 
 export function ListingCard({
   listing,
@@ -478,106 +679,124 @@ export function ListingCard({
   const hasOriginalPrice = listing.original_price > listing.discounted_price;
   const soldOut = listing.quantity_available <= 0;
   const expired = !archived && !!listing.expires_at && new Date(listing.expires_at).getTime() <= Date.now();
+  const hidden = !archived && !listing.is_active;
+  const live = !archived && !hidden && !soldOut && !expired;
   const needsAttention = !archived && listing.is_active && (soldOut || expired);
 
   return (
-    <div className={`card flex h-full flex-col p-4 sm:p-5 ${archived || !listing.is_active ? 'opacity-70' : ''}`}>
-      {listing.photo_url && (
-        <img
-          src={listing.photo_url}
-          alt={listing.meal_name}
-          loading="lazy"
-          className="w-full h-40 object-cover rounded-xl mb-4"
-        />
-      )}
-      <div className="flex gap-2 flex-wrap mb-3">
-        <Badge variant="orange">{listing.category}</Badge>
-        {listing.food_type === 'veg' && <Badge variant="green">Veg</Badge>}
-        {listing.food_type === 'non_veg' && <Badge variant="error">Non-veg</Badge>}
-        {!listing.food_type && <Badge variant="neutral">Food type not set</Badge>}
-        {discount > 0 && <Badge variant="orange">-{discount}%</Badge>}
-        {archived && <Badge variant="neutral">Archived</Badge>}
-        {soldOut && <Badge variant="error">Sold out</Badge>}
-        {expired && <Badge variant="warning">Expired</Badge>}
-        {!archived && !listing.is_active && <Badge variant="neutral">Hidden</Badge>}
-      </div>
-
-      <h3 className="font-bold text-lg leading-snug text-ink-900 mb-1 break-words">{listing.meal_name}</h3>
-      <p className="text-sm text-ink-600 leading-relaxed mb-3 line-clamp-2">{listing.description}</p>
-
-      <div className="space-y-1.5 text-sm text-ink-500 mb-4">
-        <div className="flex items-center gap-2">
-          <Package size={15} className="text-ink-400 flex-shrink-0" />
-          {listing.quantity_available} item{listing.quantity_available !== 1 ? 's' : ''} available
-        </div>
-        <div className="flex items-center gap-2">
-          <Tag size={15} className="text-ink-400 flex-shrink-0" />
-          <span>
-            <span className="font-semibold text-ink-800">₹{listing.discounted_price.toFixed(2)}</span>
-            {hasOriginalPrice && <span className="text-ink-400"> (was ₹{listing.original_price.toFixed(2)})</span>}
+    <article className={`bz-lift bz-enter flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(21,43,30,0.04),0_2px_10px_rgba(21,43,30,0.04)] ${archived || hidden ? 'opacity-80' : ''}`}>
+      {/* Photo (16:9). Without a photo, a simple placeholder is shown, never a stock picture. */}
+      <div className="bz-zoom relative aspect-video w-full overflow-hidden bg-subtle">
+        <FoodImage src={listing.photo_url} alt={listing.meal_name} category={listing.category} />
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-forest shadow-sm">
+          {listing.category}
+        </span>
+        {discount > 0 && (
+          <span className="absolute right-3 top-3 rounded-full bg-orange-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            {discount}% off
           </span>
+        )}
+        <FoodTypeBadge type={listing.food_type} className="absolute bottom-3 left-3" />
+      </div>
+
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="mb-2.5 flex flex-wrap gap-1.5">
+          {live && <Badge variant="green">Live</Badge>}
+          {archived && <Badge variant="neutral">Archived</Badge>}
+          {soldOut && <Badge variant="error">Sold out</Badge>}
+          {expired && <Badge variant="warning">Expired</Badge>}
+          {hidden && <Badge variant="neutral">Hidden</Badge>}
+          {!listing.food_type && <Badge variant="neutral">Food type not set</Badge>}
         </div>
-        <div className="flex items-start gap-2">
-          <Clock size={15} className="text-ink-400 flex-shrink-0 mt-0.5" />
-          <span>{availabilityText(listing)}</span>
+
+        <h3 className="break-words font-display text-lg font-bold leading-snug text-forest-900">{listing.meal_name}</h3>
+        <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed text-moss">{listing.description}</p>
+
+        <div className="mt-3 flex items-baseline gap-2.5">
+          <span className="font-display text-2xl font-bold leading-none text-forest-900">
+            ₹{listing.discounted_price.toFixed(2)}
+          </span>
+          {hasOriginalPrice && (
+            <span className="text-sm text-moss line-through">₹{listing.original_price.toFixed(2)}</span>
+          )}
         </div>
-        {listing.allergen_info && (
-          <div className="flex items-start gap-2">
-            <AlertTriangle size={15} className="text-warning-500 flex-shrink-0 mt-0.5" />
-            <span className="line-clamp-1">{listing.allergen_info}</span>
+
+        <div className="mt-3 space-y-1.5 text-[13px] text-moss">
+          <div className="flex items-center gap-2">
+            <Package size={14} className="flex-shrink-0" />
+            <span className={soldOut ? 'font-semibold text-error-700' : ''}>
+              {soldOut ? 'None left' : `${listing.quantity_available} item${listing.quantity_available !== 1 ? 's' : ''} available`}
+            </span>
           </div>
-        )}
-      </div>
+          <div className="flex items-start gap-2">
+            <Clock size={14} className="mt-0.5 flex-shrink-0" />
+            <span>{availabilityText(listing)}</span>
+          </div>
+          {listing.allergen_info && (
+            <div className="flex items-start gap-2">
+              <AlertTriangle size={14} className="mt-0.5 flex-shrink-0 text-warning-500" />
+              <span className="line-clamp-1">{listing.allergen_info}</span>
+            </div>
+          )}
+        </div>
 
-      {needsAttention && (
-        <p className="mb-3 rounded-lg bg-warning-100/60 border border-warning-500/20 px-3 py-2 text-xs text-warning-700">
-          {soldOut
-            ? 'Sold out, so customers no longer see this item. Archive it to tidy your list.'
-            : 'The pickup time has passed, so customers no longer see this item. Relist it or archive it.'}
-        </p>
-      )}
-
-      <div className="mt-auto flex flex-wrap items-center gap-1 pt-3 border-t border-ink-900/5">
-        {archived ? (
-          <>
-            <p className="text-xs text-ink-400 mr-auto">
-              Hidden from customers. Reservations and orders are kept.
-            </p>
-            {onRestore && (
-              <button onClick={onRestore} className="btn-ghost text-sm min-h-[40px]">
-                <ArchiveRestore size={15} /> Restore
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            <button onClick={onEdit} className="btn-ghost text-sm min-h-[40px]">
-              <Pencil size={15} /> Edit
-            </button>
-            <button onClick={onToggle} className="btn-ghost text-sm min-h-[40px]">
-              {listing.is_active ? <><EyeOff size={15} /> Hide</> : <><Eye size={15} /> Show</>}
-            </button>
-            {expired && onRelist && (
-              <button onClick={onRelist} className="btn-ghost text-sm min-h-[40px] text-orange-600">
-                <RefreshCw size={15} /> Relist
-              </button>
-            )}
-            {onArchive && (
-              <button
-                onClick={onArchive}
-                className={`btn-ghost text-sm min-h-[40px] ${needsAttention ? 'text-orange-600' : ''}`}
-              >
-                <Archive size={15} /> Archive
-              </button>
-            )}
-            {canDelete && (
-              <button onClick={onDelete} className="btn-ghost text-sm min-h-[40px] text-error-700 hover:bg-error-100 ml-auto">
-                <Trash2 size={15} /> Delete
-              </button>
-            )}
-          </>
+        {needsAttention && (
+          <p className="mt-3 rounded-lg border border-warning-500/20 bg-warning-100/60 px-3 py-2 text-xs text-warning-700">
+            {soldOut
+              ? 'Sold out, so customers no longer see this item. Archive it to tidy your list.'
+              : 'The pickup time has passed, so customers no longer see this item. Relist it or archive it.'}
+          </p>
         )}
+
+        <div className="mt-auto pt-4">
+          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
+            {archived ? (
+              <>
+                <p className="mr-auto text-xs text-moss">Hidden from customers. Reservations and orders are kept.</p>
+                {onRestore && (
+                  <button onClick={onRestore} className="btn-secondary bz-press !px-3 !py-2 text-sm">
+                    <ArchiveRestore size={15} /> Restore
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button onClick={onEdit} className="btn-secondary bz-press !px-3 !py-2 text-sm">
+                  <Pencil size={15} /> Edit
+                </button>
+                <button onClick={onToggle} className="btn-secondary bz-press !px-3 !py-2 text-sm">
+                  {listing.is_active ? <><EyeOff size={15} /> Hide</> : <><Eye size={15} /> Show</>}
+                </button>
+                {expired && onRelist && (
+                  <button onClick={onRelist} className="btn-accent bz-press !px-3 !py-2 text-sm !rounded-xl">
+                    <RefreshCw size={15} /> Relist
+                  </button>
+                )}
+                <div className="ml-auto flex items-center gap-1">
+                  {onArchive && (
+                    <button
+                      onClick={onArchive}
+                      aria-label={`Archive ${listing.meal_name}`}
+                      className={`btn-ghost bz-press !px-2.5 !py-2 text-sm ${needsAttention ? '!text-orange-600' : ''}`}
+                    >
+                      <Archive size={15} /> <span className="hidden sm:inline">Archive</span>
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      onClick={onDelete}
+                      aria-label={`Delete ${listing.meal_name}`}
+                      className="btn-ghost bz-press !px-2.5 !py-2 text-sm !text-error-700 hover:!bg-error-100"
+                    >
+                      <Trash2 size={15} /> <span className="hidden sm:inline">Delete</span>
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }
