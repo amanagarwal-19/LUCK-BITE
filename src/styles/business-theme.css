@@ -1,0 +1,185 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LUCK BITE — BUSINESS PORTAL THEME
+   Everything in this file is scoped to .business-theme, which only wraps the business portal
+   (BusinessSection, BusinessProfileForm and BusinessDashboard). It is imported only from there, and it
+   never edits the global .card / .btn-* / .input-field rules, the landing page or the customer portal.
+
+   Palette (same brand as the landing page and the customer marketplace):
+     page #F7F5EF · surface #FFFFFF · forest #1F3D2B · dark forest #152B1E
+     orange #F97316 · sage #64756B · subtle #F0EFE8 · border #E4E2DA
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.business-theme {
+  --bz-page: #F7F5EF;
+  --bz-surface: #FFFFFF;
+  --bz-forest: #1F3D2B;
+  --bz-forest-dark: #152B1E;
+  --bz-orange: #F97316;
+  --bz-sage: #64756B;
+  --bz-subtle: #F0EFE8;
+  --bz-border: #E4E2DA;
+  --bz-border-strong: #D6D4CB;
+  --bz-shadow: 0 1px 2px rgba(21, 43, 30, 0.04), 0 2px 10px rgba(21, 43, 30, 0.04);
+  --bz-shadow-hover: 0 12px 28px rgba(21, 43, 30, 0.12);
+
+  background-color: var(--bz-page);
+  color: var(--bz-forest);
+  min-height: 100vh;
+}
+
+.business-theme :is(a, button, select, summary, input, textarea):focus-visible {
+  --tw-ring-offset-color: #F7F5EF;
+}
+
+/* ── Shared building blocks, restyled for the business portal only ───────────────────────────────── */
+.business-theme .card {
+  background-color: var(--bz-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--bz-border);
+  box-shadow: var(--bz-shadow);
+}
+.business-theme .input-field {
+  background-color: #FFFFFF;
+  border-color: var(--bz-border-strong);
+  color: var(--bz-forest-dark);
+}
+.business-theme .input-field::placeholder { color: #8A978F; }
+.business-theme .input-field:focus { border-color: var(--bz-orange); }
+.business-theme .label-field { color: var(--bz-forest); }
+
+.business-theme .btn-primary {
+  background-color: var(--bz-forest);
+  border-color: var(--bz-forest-dark);
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(21, 43, 30, 0.2);
+}
+.business-theme .btn-primary:hover:not(:disabled) {
+  background-color: var(--bz-forest-dark);
+  box-shadow: 0 4px 12px rgba(21, 43, 30, 0.22);
+}
+.business-theme .btn-secondary {
+  background-color: #FFFFFF;
+  border-color: var(--bz-border-strong);
+  color: var(--bz-forest);
+  box-shadow: none;
+}
+.business-theme .btn-secondary:hover:not(:disabled) {
+  background-color: var(--bz-subtle);
+  border-color: var(--bz-orange);
+}
+.business-theme .btn-accent {
+  background-color: var(--bz-orange);
+  box-shadow: 0 1px 2px rgba(194, 65, 12, 0.3);
+}
+.business-theme .btn-accent:hover:not(:disabled) { background-color: #EA580C; }
+.business-theme .btn-ghost { color: var(--bz-forest); }
+.business-theme .btn-ghost:hover { background-color: var(--bz-subtle); }
+
+/* Modals (listing form, location picker, QR scanner, sign-in) opened from inside the business portal */
+.business-theme [data-modal-panel] {
+  background-color: #FFFFFF;
+  animation: bz-modal-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.business-theme [data-modal-header] {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: var(--bz-border);
+}
+
+/* ── Reusable pieces for the business screens ─────────────────────────────────────────────────── */
+.business-theme .bz-surface {
+  background: #FFFFFF;
+  border: 1px solid var(--bz-border);
+  border-radius: 1rem;
+  box-shadow: var(--bz-shadow);
+}
+
+/* Cards that gently lift on hover (listing cards, guide cards) */
+.business-theme .bz-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.business-theme .bz-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--bz-shadow-hover);
+  border-color: #FDBA74;
+}
+.business-theme .bz-zoom img { transition: transform 0.5s ease; }
+.business-theme .bz-lift:hover .bz-zoom img { transform: scale(1.04); }
+
+/* Buttons: soft pressed state */
+.business-theme .bz-press { transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.business-theme .bz-press:active:not(:disabled) { transform: scale(0.97); }
+
+/* Content that fades up when a tab or card appears */
+.business-theme .bz-enter { animation: bz-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+/* Smooth expand / collapse. Hidden content cannot be tabbed into. */
+.business-theme .bz-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, visibility 0s linear 0.3s;
+}
+.business-theme .bz-expand[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.business-theme .bz-expand-inner { min-height: 0; overflow: hidden; }
+
+/* Chart bars grow into place */
+.business-theme .bz-bar {
+  transform-origin: bottom;
+  animation: bz-bar-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Pickup confirmed */
+.business-theme .bz-pop { animation: bz-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.business-theme .bz-ring { animation: bz-ring 0.9s ease-out 0.15s backwards; }
+
+/* Horizontal scroller without a visible scrollbar */
+.business-theme .bz-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.business-theme .bz-scroll-x::-webkit-scrollbar { display: none; }
+
+/* Tab underline slides in/out colour smoothly */
+.business-theme .bz-tab { transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+
+@keyframes bz-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bz-modal-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bz-bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes bz-pop {
+  0% { opacity: 0; transform: scale(0.5); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes bz-ring {
+  0% { opacity: 0.6; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business-theme *,
+  .business-theme *::before,
+  .business-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
